@@ -43,4 +43,4 @@ One backend and one data model for:
 
 ## Current stage
 
-Project foundation and initial interface scaffold. Search providers, persistence, accounts, notifications, and production deployment are not yet configured.
+Initial responsive interface and deterministic request interpretation are implemented. The API extracts intent, broad category, optional budget, quantity, and manually entered region. Automated tests cover the interpretation endpoint. Real marketplace and service-provider sources, persistence, accounts, notifications, and production deployment are not yet configured.
