@@ -43,3 +43,7 @@ One backend and one data model for:
 ## Current stage
 
 Project foundation and initial interface scaffold. Search providers, persistence, accounts, notifications, and production deployment are not yet configured.
+
+## TEST deployment check
+
+The `test` branch deploys only the isolated Cloudflare Worker `naytix-test`. Production deployment is intentionally separate and requires explicit approval.
