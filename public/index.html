@@ -29,7 +29,19 @@
           <button class="search-button" type="submit">Найти варианты <span>↗</span></button>
         </div>
       </form>
-      <p class="status" id="status" role="status">Поиск по площадкам подключается. Сейчас доступен интерфейс тестовой версии.</p>
+      <p class="status" id="status" role="status">Опишите задачу. NAYTIX определит тип поиска и выделит важные условия.</p>
+      <section class="interpretation" id="interpretation" aria-live="polite" hidden>
+        <div class="interpretation-head"><strong>Как NAYTIX понял запрос</strong><span>Предварительный разбор</span></div>
+        <div class="interpretation-grid">
+          <div><small>Тип задачи</small><strong id="result-intent">—</strong></div>
+          <div><small>Категория</small><strong id="result-category">—</strong></div>
+          <div><small>Бюджет до</small><strong id="result-price">—</strong></div>
+          <div><small>Количество</small><strong id="result-quantity">—</strong></div>
+          <div><small>Регион</small><strong id="result-location">—</strong></div>
+          <div><small>Точность разбора</small><strong id="result-confidence">—</strong></div>
+        </div>
+        <p>Это разбор запроса, а не найденные предложения. Реальные площадки будут подключены на следующем этапе.</p>
+      </section>
       <div class="examples"><span>Попробуйте:</span>
         <button type="button" data-example="Найти свежую скумбрию рядом">Продукты рядом</button>
         <button type="button" data-example="Нужна дрель в аренду на выходные">Аренда инструмента</button>
