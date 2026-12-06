@@ -140,3 +140,57 @@ h1 span{background:linear-gradient(105deg,#174bd5 0%,#238bfa 48%,#0bc6dc 78%,#76
  .search-wrap{box-shadow:0 22px 54px rgba(22,67,133,.14),0 6px 18px rgba(34,139,220,.08)}
  .intent-card{box-shadow:0 8px 20px rgba(24,62,113,.08)}
 }
+
+
+/* Featured search panel: bring the main action forward and give it a clear visual focus */
+.search-wrap{
+  border:1px solid rgba(75,157,239,.58);
+  background:
+    radial-gradient(ellipse at 4% 0%,rgba(79,174,255,.13),transparent 42%),
+    linear-gradient(145deg,#ffffff 0%,#fafdff 58%,#f0f8ff 100%);
+  box-shadow:
+    0 0 0 5px rgba(51,145,239,.075),
+    0 25px 70px rgba(20,82,160,.19),
+    0 8px 22px rgba(22,151,220,.11),
+    inset 0 1px 0 #fff;
+}
+.search-wrap:after{
+  content:"";
+  position:absolute;
+  left:28px;right:28px;top:0;height:3px;
+  border-radius:0 0 8px 8px;
+  background:linear-gradient(90deg,#1765ec 0%,#20c9f3 52%,#8870f2 100%);
+  box-shadow:0 2px 12px rgba(32,171,235,.35);
+  pointer-events:none;
+}
+.search-label-icon{
+  background:linear-gradient(145deg,#d9edff 0%,#cce8ff 48%,#e5e1ff 100%);
+  color:#155bdc;
+  box-shadow:0 5px 16px rgba(33,111,205,.14),inset 0 0 0 1px rgba(255,255,255,.9);
+}
+.search-label strong{font-size:18px;letter-spacing:-.02em}
+.search{
+  border:1px solid #b9d8f6;
+  background:linear-gradient(145deg,#fff 0%,#fbfdff 100%);
+  box-shadow:0 7px 22px rgba(23,91,164,.075),inset 0 1px 3px rgba(22,44,76,.035);
+}
+.search:focus-within{
+  border-color:#46b9ee;
+  box-shadow:0 0 0 4px rgba(54,173,239,.16),0 9px 25px rgba(30,104,197,.1);
+}
+.search-button{
+  background:linear-gradient(105deg,#1249c9 0%,#176be8 46%,#10b9dc 100%);
+  box-shadow:0 11px 25px rgba(22,100,221,.34),inset 0 1px 0 rgba(255,255,255,.3);
+}
+@media(max-width:700px){
+  .hero{gap:9px;padding-top:43px;padding-bottom:43px}
+  .hero-copy{padding-bottom:0}
+  .hero-tags{margin-top:19px}
+  .search-wrap{
+    margin-top:0;
+    padding:19px;
+    border-radius:25px;
+    box-shadow:0 0 0 5px rgba(51,145,239,.08),0 22px 58px rgba(20,82,160,.2),0 8px 22px rgba(22,151,220,.12),inset 0 1px 0 #fff;
+  }
+  .search-wrap:after{left:24px;right:24px}
+}
