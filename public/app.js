@@ -14,6 +14,40 @@ document.querySelectorAll("[data-example]").forEach((button) => {
   button.addEventListener("click", () => useExample(button.dataset.example));
 });
 
+const searchExamples = [
+  "Найди запчасти для моей машины по хорошей цене…",
+  "Нужен хороший мастер для ремонта дома…",
+  "Найди, где купить нужную вещь дешевле…",
+  "Ищу редкую вещь, которой нет в обычных магазинах…"
+];
+let exampleIndex = 0;
+let exampleTimer;
+
+function startExampleRotation() {
+  if (exampleTimer || input.value.trim() || document.activeElement === input) return;
+  exampleTimer = setInterval(() => {
+    if (input.value.trim() || document.activeElement === input) {
+      clearInterval(exampleTimer);
+      exampleTimer = undefined;
+      return;
+    }
+    input.placeholder = searchExamples[exampleIndex];
+    exampleIndex = (exampleIndex + 1) % searchExamples.length;
+  }, 4200);
+}
+
+function stopExampleRotation() {
+  if (exampleTimer) clearInterval(exampleTimer);
+  exampleTimer = undefined;
+}
+
+startExampleRotation();
+input.addEventListener("focus", stopExampleRotation);
+input.addEventListener("input", () => {
+  if (input.value.trim()) stopExampleRotation();
+});
+input.addEventListener("blur", startExampleRotation);
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const query = input.value.trim();
