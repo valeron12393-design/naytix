@@ -2,6 +2,7 @@ const form = document.querySelector("#search-form");
 const input = document.querySelector("#query");
 const locationInput = document.querySelector("#location");
 const status = document.querySelector("#status");
+const resultPanel = document.querySelector("#interpretation");
 
 function useExample(value) {
   input.value = value;
@@ -19,7 +20,7 @@ form.addEventListener("submit", async (event) => {
   if (!query) return;
 
   status.textContent = "Разбираем запрос…";
-  status.classList.remove("status-attention");
+  resultPanel.hidden = true;
   const submit = form.querySelector(".search-button");
   submit.disabled = true;
 
@@ -32,11 +33,19 @@ form.addEventListener("submit", async (event) => {
     const result = await response.json();
     if (!response.ok || !result.ok) throw new Error(result.message || "Не удалось разобрать запрос");
 
-    status.textContent = `Тип запроса: ${result.label}. ${result.searchAvailable ? "Ищем варианты…" : "Подключение торговых площадок и реальной выдачи ещё впереди."}`;
-    status.classList.add("status-attention");
-  } catch (error) {
+    document.querySelector("#result-intent").textContent = result.label;
+    document.querySelector("#result-category").textContent = result.category;
+    document.querySelector("#result-confidence").textContent = result.confidenceLabel;
+    document.querySelector("#result-price").textContent = result.constraints.maxPriceRub
+      ? result.constraints.maxPriceRub.toLocaleString("ru-RU") + " ₽"
+      : "Не указан";
+    document.querySelector("#result-quantity").textContent = result.constraints.quantity || "Не указано";
+    document.querySelector("#result-location").textContent = result.constraints.location || "Не указан";
+    resultPanel.hidden = false;
+    status.textContent = "Запрос разобран. Подключение реальных источников ещё впереди.";
+    resultPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  } catch {
     status.textContent = "Не удалось обработать запрос. Попробуйте ещё раз.";
-    status.classList.add("status-attention");
   } finally {
     submit.disabled = false;
   }
