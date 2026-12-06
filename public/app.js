@@ -18,9 +18,26 @@ form.addEventListener("submit", async (event) => {
   const query = input.value.trim();
   if (!query) return;
 
-  // Deliberately do not simulate search results: source integrations are not live yet.
-  status.textContent = "Запрос принят в тестовом интерфейсе. Реальный поиск по площадкам ещё не подключён.";
-  status.classList.add("status-attention");
-  const payload = { query, location: locationInput.value.trim() };
-  console.info("NAYTIX test query:", payload);
+  status.textContent = "Разбираем запрос…";
+  status.classList.remove("status-attention");
+  const submit = form.querySelector(".search-button");
+  submit.disabled = true;
+
+  try {
+    const response = await fetch("/api/interpret", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query, location: locationInput.value.trim() })
+    });
+    const result = await response.json();
+    if (!response.ok || !result.ok) throw new Error(result.message || "Не удалось разобрать запрос");
+
+    status.textContent = `Тип запроса: ${result.label}. ${result.searchAvailable ? "Ищем варианты…" : "Подключение торговых площадок и реальной выдачи ещё впереди."}`;
+    status.classList.add("status-attention");
+  } catch (error) {
+    status.textContent = "Не удалось обработать запрос. Попробуйте ещё раз.";
+    status.classList.add("status-attention");
+  } finally {
+    submit.disabled = false;
+  }
 });
