@@ -1,8 +1,8 @@
 const INTENTS = [
-  { intent: "rent", label: "Аренда", patterns: [/\\bаренд\\w*/i, /напрокат/i, /прокат/i, /взять\\s+(?:на\\s+время|в\\s+аренду)/i, /на\\s+выходные/i] },
-  { intent: "service", label: "Услуга", patterns: [/\\bмастер\\w*/i, /ремонт/i, /почин\\w*/i, /установ\\w*/i, /услуг\\w*/i, /специалист\\w*/i, /вызвать/i, /сделать\\s+работу/i] },
-  { intent: "alternative", label: "Аналоги и замена", patterns: [/аналог\\w*/i, /замен\\w*/i, /похож\\w*/i, /альтернатив\\w*/i] },
-  { intent: "buy", label: "Покупка", patterns: [/купить/i, /приобрест\\w*/i, /заказать/i, /ищу/i, /нуж\\w*/i, /сколько\\s+стоит/i, /цена/i] }
+  { intent: "rent", label: "Аренда", patterns: [/\bаренд\w*/i, /напрокат/i, /прокат/i, /взять\s+(?:на\s+время|в\s+аренду)/i, /на\s+выходные/i] },
+  { intent: "service", label: "Услуга", patterns: [/\bмастер\w*/i, /ремонт/i, /почин\w*/i, /установ\w*/i, /услуг\w*/i, /специалист\w*/i, /вызвать/i, /сделать\s+работу/i] },
+  { intent: "alternative", label: "Аналоги и замена", patterns: [/аналог\w*/i, /замен\w*/i, /похож\w*/i, /альтернатив\w*/i] },
+  { intent: "buy", label: "Покупка", patterns: [/купить/i, /приобрест\w*/i, /заказать/i, /ищу/i, /нуж\w*/i, /сколько\s+стоит/i, /цена/i] }
 ];
 
 const CATEGORIES = [
@@ -24,8 +24,8 @@ function interpret(query, location) {
     ? scored[0]
     : { intent: "buy", label: "Поиск товара или решения", score: 0 };
   const category = CATEGORIES.find(([, pattern]) => pattern.test(text))?.[0] || "Общая категория";
-  const price = query.match(/(?:до|не дороже|максимум)\\s*(\\d[\\d\\s]{2,})\\s*(?:₽|руб(?:лей|ля|лям)?|р\\.)?/i);
-  const quantity = query.match(/(?:\\b\\d+\\s*(?:шт\\.?|штук|комплект\\w*|кг|литр\\w*|метр\\w*)\\b)/i);
+  const price = query.match(/(?:до|не дороже|максимум)\s*(\d[\d\s]{2,})\s*(?:₽|руб(?:лей|ля|лям)?|р\.)?/i);
+  const quantity = query.match(/(?:\b\d+\s*(?:шт\.?|штук|комплект\w*|кг|литр\w*|метр\w*)\b)/i);
   const confidence = intent.score >= 2 ? "high" : intent.score === 1 ? "medium" : "low";
   return {
     intent: intent.intent,
@@ -34,7 +34,7 @@ function interpret(query, location) {
     confidence,
     confidenceLabel: confidence === "high" ? "уверенно" : confidence === "medium" ? "предварительно" : "нужно уточнение",
     constraints: {
-      maxPriceRub: price ? Number(price[1].replace(/\\s/g, "")) : null,
+      maxPriceRub: price ? Number(price[1].replace(/\s/g, "")) : null,
       quantity: quantity?.[0] || null,
       location: location || null
     },
