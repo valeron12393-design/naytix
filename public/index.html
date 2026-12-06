@@ -3,73 +3,96 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#f7faff">
   <meta name="description" content="NAYTIX находит товары, аренду и услуги по России.">
-  <title>NAYTIX · Найдётся</title>
+  <title>NAYTIX · Найдётся всё</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
+  <div class="page-glow page-glow-one"></div><div class="page-glow page-glow-two"></div>
   <header class="topbar">
-    <a class="brand" href="/" aria-label="NAYTIX, главная"><span class="brand-mark">N</span><span>NAYTIX</span></a>
-    <nav class="top-nav" aria-label="Основная навигация"><a href="#how">Как это работает</a><a href="#about">О NAYTIX</a></nav>
+    <a class="brand" href="/" aria-label="NAYTIX, главная">
+      <svg class="brand-mark" viewBox="0 0 64 64" role="img" aria-label="Эмблема NAYTIX">
+        <defs>
+          <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8fcff"/><stop offset=".28" stop-color="#9eb9d9"/><stop offset=".58" stop-color="#416a9d"/><stop offset="1" stop-color="#162e55"/></linearGradient>
+          <linearGradient id="beam" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#22c9ff"/><stop offset="1" stop-color="#8deaff"/></linearGradient>
+        </defs>
+        <path d="M10 53V12h10l24 27V12h10v41H44L20 26v27z" fill="url(#metal)" stroke="#d7e8ff" stroke-width="1"/>
+        <path d="M36 28 57 7" fill="none" stroke="url(#beam)" stroke-width="4" stroke-linecap="round"/>
+        <path d="m48 7 9 0 0 9" fill="none" stroke="#8deaff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>NAYTIX</span><small>НАЙДЁТСЯ ВСЁ</small>
+    </a>
+    <nav class="top-nav" aria-label="Основная навигация"><a href="#search">Поиск</a><a href="#how">Как это работает</a><a href="#about">О сервисе</a></nav>
     <span class="region"><span class="pin">⌖</span> Россия</span>
   </header>
 
   <main>
-    <section class="hero">
-      <div class="eyebrow"><span class="pulse"></span> Умный поиск возможностей</div>
-      <h1>Найдётся <span>всё.</span></h1>
-      <p class="intro">Опишите задачу обычными словами. NAYTIX поможет найти, где купить, арендовать или заказать нужное.</p>
-      <form class="search" id="search-form">
-        <label class="sr-only" for="query">Что вы ищете?</label>
-        <textarea id="query" name="query" rows="2" maxlength="500" placeholder="Например: перфоратор в аренду на выходные рядом со мной…" required></textarea>
-        <div class="search-tools">
-          <label class="location-field"><span>⌖</span><input id="location" type="text" placeholder="Город или регион" aria-label="Город или регион"></label>
-          <button class="search-button" type="submit">Найти варианты <span>↗</span></button>
-        </div>
-      </form>
-      <p class="status" id="status" role="status">Опишите задачу. NAYTIX определит тип поиска и выделит важные условия.</p>
-      <section class="interpretation" id="interpretation" aria-live="polite" hidden>
-        <div class="interpretation-head"><strong>Как NAYTIX понял запрос</strong><span>Предварительный разбор</span></div>
-        <div class="interpretation-grid">
-          <div><small>Тип задачи</small><strong id="result-intent">—</strong></div>
-          <div><small>Категория</small><strong id="result-category">—</strong></div>
-          <div><small>Бюджет до</small><strong id="result-price">—</strong></div>
-          <div><small>Количество</small><strong id="result-quantity">—</strong></div>
-          <div><small>Регион</small><strong id="result-location">—</strong></div>
-          <div><small>Точность разбора</small><strong id="result-confidence">—</strong></div>
-        </div>
-        <p>Это разбор запроса, а не найденные предложения. Реальные площадки будут подключены на следующем этапе.</p>
-      </section>
-      <div class="examples"><span>Попробуйте:</span>
-        <button type="button" data-example="Найти свежую скумбрию рядом">Продукты рядом</button>
-        <button type="button" data-example="Нужна дрель в аренду на выходные">Аренда инструмента</button>
-        <button type="button" data-example="Найти фару для Volkswagen Passat B8">Автозапчасти</button>
+    <section class="hero" id="search">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="pulse"></span> УМНЫЙ ПОИСК ВОЗМОЖНОСТЕЙ</div>
+        <h1>Найдётся <span>всё.</span></h1>
+        <p class="intro">От нужной вещи до решения сложной задачи. Покупка, аренда и услуги в одном поиске.</p>
+        <div class="hero-tags"><span>✦ По-человечески</span><span>⌖ Сначала рядом</span><span>✓ С понятными условиями</span></div>
       </div>
+      <div class="search-wrap">
+        <div class="search-label"><span class="search-label-icon">⌕</span><div><strong>Что будем искать?</strong><small>Опишите задачу своими словами</small></div></div>
+        <form class="search" id="search-form">
+          <label class="sr-only" for="query">Что вы ищете?</label>
+          <textarea id="query" name="query" rows="2" maxlength="500" placeholder="Например: перфоратор в аренду на выходные рядом со мной…" required></textarea>
+          <div class="search-tools">
+            <label class="location-field"><span>⌖</span><input id="location" type="text" placeholder="Город или регион" aria-label="Город или регион"></label>
+            <button class="search-button" type="submit">Найти варианты <span>↗</span></button>
+          </div>
+        </form>
+        <p class="status" id="status" role="status">NAYTIX определит тип задачи и выделит важные условия.</p>
+        <section class="interpretation" id="interpretation" aria-live="polite" hidden>
+          <div class="interpretation-head"><strong>Как NAYTIX понял запрос</strong><span>Предварительный разбор</span></div>
+          <div class="interpretation-grid">
+            <div><small>Тип задачи</small><strong id="result-intent">—</strong></div>
+            <div><small>Категория</small><strong id="result-category">—</strong></div>
+            <div><small>Бюджет до</small><strong id="result-price">—</strong></div>
+            <div><small>Количество</small><strong id="result-quantity">—</strong></div>
+            <div><small>Регион</small><strong id="result-location">—</strong></div>
+            <div><small>Точность разбора</small><strong id="result-confidence">—</strong></div>
+          </div>
+          <p>Это разбор запроса, а не найденные предложения. Реальные площадки будут подключены на следующем этапе.</p>
+        </section>
+        <div class="examples"><span>Популярные запросы</span>
+          <button type="button" data-example="Найти свежую скумбрию рядом"><i class="example-dot food"></i>Продукты</button>
+          <button type="button" data-example="Нужна дрель в аренду на выходные"><i class="example-dot rent"></i>Аренда инструмента</button>
+          <button type="button" data-example="Найти фару для Volkswagen Passat B8"><i class="example-dot auto"></i>Автозапчасти</button>
+        </div>
+      </div>
+      <div class="hero-decoration" aria-hidden="true"><span class="deco-spark">✳</span><span class="deco-orb"></span><span class="deco-line"></span></div>
     </section>
 
     <section class="intent-section" aria-label="Что можно найти">
-      <div class="section-heading"><span class="kicker">ОДИН ПОИСК ДЛЯ РАЗНЫХ ЗАДАЧ</span><h2>Что будем искать?</h2></div>
+      <div class="section-heading"><span class="kicker">ОДИН ПОИСК ДЛЯ РАЗНЫХ ЗАДАЧ</span><h2>Что нужно найти?</h2><p>Выберите направление или просто опишите, что вам нужно.</p></div>
       <div class="intent-grid">
-        <button class="intent-card" data-example="Хочу купить нужный товар"><span class="intent-icon">⌕</span><strong>Купить</strong><small>Товары, техника, запчасти</small><span class="card-arrow">↗</span></button>
-        <button class="intent-card" data-example="Ищу вещь или инструмент в аренду"><span class="intent-icon">↔</span><strong>Арендовать</strong><small>Инструменты, оборудование, вещи</small><span class="card-arrow">↗</span></button>
-        <button class="intent-card" data-example="Нужен специалист для выполнения работы"><span class="intent-icon">✳</span><strong>Найти услугу</strong><small>Мастера, специалисты, сервисы</small><span class="card-arrow">↗</span></button>
-        <button class="intent-card" data-example="Подбери аналог или замену нужной вещи"><span class="intent-icon">⟳</span><strong>Найти замену</strong><small>Аналоги и похожие решения</small><span class="card-arrow">↗</span></button>
+        <button class="intent-card card-buy" data-example="Хочу купить нужный товар"><span class="intent-icon">⌕</span><strong>Купить</strong><small>Товары, техника, запчасти</small><span class="card-arrow">↗</span><span class="card-glow"></span></button>
+        <button class="intent-card card-rent" data-example="Ищу вещь или инструмент в аренду"><span class="intent-icon">↔</span><strong>Арендовать</strong><small>Инструменты, оборудование, вещи</small><span class="card-arrow">↗</span><span class="card-glow"></span></button>
+        <button class="intent-card card-service" data-example="Нужен специалист для выполнения работы"><span class="intent-icon">✳</span><strong>Найти услугу</strong><small>Мастера, специалисты, сервисы</small><span class="card-arrow">↗</span><span class="card-glow"></span></button>
+        <button class="intent-card card-alt" data-example="Подбери аналог или замену нужной вещи"><span class="intent-icon">⟳</span><strong>Найти замену</strong><small>Аналоги и похожие решения</small><span class="card-arrow">↗</span><span class="card-glow"></span></button>
       </div>
     </section>
 
     <section class="how-section" id="how">
-      <div class="section-heading"><span class="kicker">ПРОСТО И ПО ДЕЛУ</span><h2>От задачи к решению</h2></div>
+      <div class="section-heading"><span class="kicker">ПРОСТО И ПО ДЕЛУ</span><h2>От задачи к решению</h2><p>Вам не нужно знать точное название или где искать.</p></div>
       <div class="steps">
-        <article><span class="step-number">01</span><h3>Опишите, что нужно</h3><p>Можно без точного названия, артикула и специальных терминов.</p></article>
-        <article><span class="step-number">02</span><h3>Поиск подбирает варианты</h3><p>Покупка, аренда или услуга. Сначала рядом, затем шире.</p></article>
-        <article><span class="step-number">03</span><h3>Сравните и выберите</h3><p>Цена, продавец, расстояние и условия в одном месте.</p></article>
+        <article><span class="step-number">01</span><span class="step-icon step-blue">✎</span><h3>Опишите, что нужно</h3><p>Обычными словами, без артикула и специальных терминов.</p></article>
+        <article><span class="step-number">02</span><span class="step-icon step-cyan">⌕</span><h3>Поиск подберёт варианты</h3><p>Сначала рядом, затем расширит поиск на другие регионы и онлайн.</p></article>
+        <article><span class="step-number">03</span><span class="step-icon step-violet">✦</span><h3>Сравните и выберите</h3><p>Цена, продавец, расстояние и условия в одном месте.</p></article>
       </div>
     </section>
-    <section class="trust-strip" id="about"><div><span class="trust-symbol">✓</span><div><strong>Только понятные условия</strong><p>Показываем, что известно о цене и наличии. Непроверенное не выдаём за факт.</p></div></div><div><span class="trust-symbol">⌖</span><div><strong>Сначала рядом</strong><p>Локальные предложения в приоритете, онлайн-варианты расширяют выбор.</p></div></div></section>
+    <section class="trust-strip" id="about">
+      <div><span class="trust-symbol trust-check">✓</span><div><strong>Честная информация</strong><p>Показываем, что известно о цене и наличии. Непроверенное не выдаём за факт.</p></div></div>
+      <div><span class="trust-symbol trust-pin">⌖</span><div><strong>Сначала рядом</strong><p>Локальные предложения в приоритете, онлайн-варианты расширяют выбор.</p></div></div>
+      <div><span class="trust-symbol trust-spark">✦</span><div><strong>Один запрос</strong><p>Покупка, аренда, услуги и аналоги в одном сервисе.</p></div></div>
+    </section>
   </main>
-  <footer><a class="footer-brand" href="/">NAYTIX</a><span>Ищем не ссылки. Ищем решение.</span><span>Тестовая версия</span></footer>
+  <footer><a class="footer-brand" href="/"><span class="footer-mark">N</span>NAYTIX</a><span>Ищем не ссылки. Ищем решение.</span><span class="footer-status"><i></i> Тестовая версия</span></footer>
   <script src="/app.js" defer></script>
 </body>
 </html>
