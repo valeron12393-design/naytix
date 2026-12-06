@@ -4,47 +4,60 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="NAYTIX помогает найти нужный товар, аренду или услугу.">
+  <meta name="description" content="NAYTIX находит товары, аренду и услуги по России.">
   <title>NAYTIX · Найдётся</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="/" aria-label="NAYTIX, главная">
-      <span class="brand-mark" aria-hidden="true">N</span>
-      <span>NAYTIX</span>
-    </a>
-    <span class="top-note">Найдётся то, что нужно</span>
+    <a class="brand" href="/" aria-label="NAYTIX, главная"><span class="brand-mark">N</span><span>NAYTIX</span></a>
+    <nav class="top-nav" aria-label="Основная навигация"><a href="#how">Как это работает</a><a href="#about">О NAYTIX</a></nav>
+    <span class="region"><span class="pin">⌖</span> Россия</span>
   </header>
 
-  <main class="hero">
-    <div class="eyebrow"><span></span> Умный поиск по России</div>
-    <h1>Что <span>найти</span>?</h1>
-    <p class="intro">Товар, аренду, мастера или услугу. Опишите, что вам нужно, а NAYTIX поможет найти реальные варианты.</p>
-
-    <form class="search" id="search-form">
-      <label class="sr-only" for="query">Что вы ищете?</label>
-      <textarea id="query" name="query" rows="2" placeholder="Например: нужен перфоратор в аренду на выходные…" required></textarea>
-      <div class="search-bottom">
-        <span class="hint">Можно написать своими словами</span>
-        <button type="submit">Найти <span aria-hidden="true">↗</span></button>
+  <main>
+    <section class="hero">
+      <div class="eyebrow"><span class="pulse"></span> Умный поиск возможностей</div>
+      <h1>Найдётся <span>всё.</span></h1>
+      <p class="intro">Опишите задачу обычными словами. NAYTIX поможет найти, где купить, арендовать или заказать нужное.</p>
+      <form class="search" id="search-form">
+        <label class="sr-only" for="query">Что вы ищете?</label>
+        <textarea id="query" name="query" rows="2" maxlength="500" placeholder="Например: перфоратор в аренду на выходные рядом со мной…" required></textarea>
+        <div class="search-tools">
+          <label class="location-field"><span>⌖</span><input id="location" type="text" value="Мой город" aria-label="Город или регион"></label>
+          <button class="search-button" type="submit">Найти варианты <span>↗</span></button>
+        </div>
+      </form>
+      <p class="status" id="status" role="status">Поиск по площадкам подключается. Сейчас доступен интерфейс тестовой версии.</p>
+      <div class="examples"><span>Попробуйте:</span>
+        <button type="button" data-example="Найти свежую скумбрию рядом">Продукты рядом</button>
+        <button type="button" data-example="Нужна дрель в аренду на выходные">Аренда инструмента</button>
+        <button type="button" data-example="Найти фару для Volkswagen Passat B8">Автозапчасти</button>
       </div>
-    </form>
-    <p class="status" id="status" role="status">Поиск подключается. Это стартовая версия интерфейса.</p>
+    </section>
 
-    <div class="examples">
-      <span>Например:</span>
-      <button type="button" data-example="Найти свежую скумбрию рядом">Скумбрия рядом</button>
-      <button type="button" data-example="Нужна дрель в аренду на выходные">Аренда инструмента</button>
-      <button type="button" data-example="Найти фару для Volkswagen Passat B8">Автозапчасть</button>
-    </div>
+    <section class="intent-section" aria-label="Что можно найти">
+      <div class="section-heading"><span class="kicker">ОДИН ПОИСК ДЛЯ РАЗНЫХ ЗАДАЧ</span><h2>Что будем искать?</h2></div>
+      <div class="intent-grid">
+        <button class="intent-card" data-example="Хочу купить нужный товар"><span class="intent-icon">⌕</span><strong>Купить</strong><small>Товары, техника, запчасти</small><span class="card-arrow">↗</span></button>
+        <button class="intent-card" data-example="Ищу вещь или инструмент в аренду"><span class="intent-icon">↔</span><strong>Арендовать</strong><small>Инструменты, оборудование, вещи</small><span class="card-arrow">↗</span></button>
+        <button class="intent-card" data-example="Нужен специалист для выполнения работы"><span class="intent-icon">✳</span><strong>Найти услугу</strong><small>Мастера, специалисты, сервисы</small><span class="card-arrow">↗</span></button>
+        <button class="intent-card" data-example="Подбери аналог или замену нужной вещи"><span class="intent-icon">⟳</span><strong>Найти замену</strong><small>Аналоги и похожие решения</small><span class="card-arrow">↗</span></button>
+      </div>
+    </section>
+
+    <section class="how-section" id="how">
+      <div class="section-heading"><span class="kicker">ПРОСТО И ПО ДЕЛУ</span><h2>От задачи к решению</h2></div>
+      <div class="steps">
+        <article><span class="step-number">01</span><h3>Опишите, что нужно</h3><p>Можно без точного названия, артикула и специальных терминов.</p></article>
+        <article><span class="step-number">02</span><h3>Поиск подбирает варианты</h3><p>Покупка, аренда или услуга. Сначала рядом, затем шире.</p></article>
+        <article><span class="step-number">03</span><h3>Сравните и выберите</h3><p>Цена, продавец, расстояние и условия в одном месте.</p></article>
+      </div>
+    </section>
+    <section class="trust-strip" id="about"><div><span class="trust-symbol">✓</span><div><strong>Только понятные условия</strong><p>Показываем, что известно о цене и наличии. Непроверенное не выдаём за факт.</p></div></div><div><span class="trust-symbol">⌖</span><div><strong>Сначала рядом</strong><p>Локальные предложения в приоритете, онлайн-варианты расширяют выбор.</p></div></div></section>
   </main>
-
-  <footer>
-    <span class="footer-brand">NAYTIX</span>
-    <span>Ищем не ссылки. Ищем решение.</span>
-  </footer>
+  <footer><a class="footer-brand" href="/">NAYTIX</a><span>Ищем не ссылки. Ищем решение.</span><span>Тестовая версия</span></footer>
   <script src="/app.js" defer></script>
 </body>
 </html>
