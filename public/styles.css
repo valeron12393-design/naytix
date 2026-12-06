@@ -55,3 +55,20 @@ main,header,footer,section,.hero,.hero-copy,.search-wrap,.intent-grid,.steps,.tr
   .location-field{flex:1 1 100%}
   .search-button{width:100%}
 }
+
+/* Brand header: cool cyan signature panel */
+.topbar{
+  background:linear-gradient(105deg,rgba(225,246,255,.98) 0%,rgba(237,245,255,.98) 48%,rgba(230,239,255,.98) 100%);
+  border:1px solid rgba(123,190,239,.35);
+  border-top:0;
+  border-radius:0 0 18px 18px;
+  box-shadow:0 10px 28px rgba(34,112,190,.09),0 0 0 100vmax #eaf7ff;
+  clip-path:inset(0 -100vmax);
+}
+.brand{grid-template-columns:66px auto;grid-template-rows:34px 15px;column-gap:13px}
+.brand-mark{grid-row:1/3;width:66px;height:58px;object-fit:contain;filter:drop-shadow(0 3px 7px rgba(0,89,210,.25))}
+@media(max-width:700px){
+ .topbar{border-radius:0 0 14px 14px}
+ .brand{grid-template-columns:56px auto;grid-template-rows:28px 12px;column-gap:8px;font-size:19px}
+ .brand-mark{width:56px;height:49px}
+}
