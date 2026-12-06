@@ -29,3 +29,29 @@ footer{width:min(1200px,calc(100% - 56px));margin:0 auto;padding:22px 0;border-t
 @media(max-width:850px){.hero{grid-template-columns:1fr;gap:28px;max-width:690px;padding-top:55px}.hero-copy{text-align:center}.intro{margin:auto}.hero-tags{justify-content:center}.hero-decoration{right:0;top:10px;opacity:.5}.search-wrap{max-width:640px;width:100%;margin:auto}.intent-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:700px){.topbar{width:calc(100% - 32px);height:76px}.top-nav{display:none}.region{margin-left:auto}.brand{grid-template-columns:43px auto;grid-template-rows:25px 12px;column-gap:9px;font-size:20px}.brand-mark{width:43px;height:43px}.hero{width:calc(100% - 32px);padding:48px 0 48px}.eyebrow{font-size:9px}.hero-copy h1{font-size:clamp(55px,13vw,76px)}.intro{font-size:15px}.hero-tags{gap:6px}.hero-tags span{font-size:9px;padding:7px 8px}.search-wrap{padding:17px;border-radius:21px}.search textarea{min-height:85px;font-size:14px}.search-tools{padding-left:4px}.location-field input{width:112px;font-size:11px}.search-button{padding:13px 13px;font-size:11px}.examples{gap:6px}.examples button{font-size:10px;padding:7px 9px}.intent-section,.how-section,.trust-strip{width:calc(100% - 32px)}.intent-section{padding:24px 0 55px}.intent-card{min-height:155px;padding:17px}.intent-card small{max-width:145px}.steps{grid-template-columns:1fr;gap:12px}.steps article{min-height:0;padding:18px}.steps h3{margin-top:12px}.trust-strip{grid-template-columns:1fr;gap:18px;margin-bottom:48px;padding:20px}.interpretation{padding:15px}.interpretation-grid{grid-template-columns:repeat(2,1fr)}.interpretation-head{align-items:flex-start;flex-direction:column}footer{width:calc(100% - 32px);font-size:10px}.footer-status{display:none}}
 @media(max-width:390px){.search-wrap{padding:13px}.location-field input{width:92px}.search-button{padding:12px 10px}.hero-tags span{font-size:8px}.examples button{font-size:9px}.intent-card{padding:14px}}
+
+/* Mobile viewport guard: prevent decorative and intrinsic content from widening the page */
+html,body{width:100%;max-width:100%;overflow-x:clip}
+body{min-width:0}
+main,header,footer,section,.hero,.hero-copy,.search-wrap,.intent-grid,.steps,.trust-strip{min-width:0;max-width:100%}
+.hero{grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)}
+.search-wrap{min-width:0}
+.search-tools{min-width:0;flex-wrap:wrap}
+.location-field{min-width:0}
+.location-field input{min-width:0;max-width:100%}
+@media(max-width:850px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:700px){
+  .hero-decoration{display:none}
+  .hero,.intent-section,.how-section,.trust-strip{width:calc(100% - 32px);max-width:calc(100% - 32px)}
+  .search-wrap{width:100%;max-width:100%;min-width:0}
+  .search-tools{flex-wrap:nowrap}
+  .location-field{flex:1 1 auto}
+  .search-button{flex:0 0 auto;white-space:nowrap}
+}
+@media(max-width:390px){
+  .search-tools{flex-wrap:wrap;gap:10px}
+  .location-field{flex:1 1 100%}
+  .search-button{width:100%}
+}
