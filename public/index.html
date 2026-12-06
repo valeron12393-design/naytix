@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="NAYTIX помогает найти нужный товар, аренду или услугу.">
+  <title>NAYTIX · Найдётся</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="NAYTIX, главная">
+      <span class="brand-mark" aria-hidden="true">N</span>
+      <span>NAYTIX</span>
+    </a>
+    <span class="top-note">Найдётся то, что нужно</span>
+  </header>
+
+  <main class="hero">
+    <div class="eyebrow"><span></span> Умный поиск по России</div>
+    <h1>Что <span>найти</span>?</h1>
+    <p class="intro">Товар, аренду, мастера или услугу. Опишите, что вам нужно, а NAYTIX поможет найти реальные варианты.</p>
+
+    <form class="search" id="search-form">
+      <label class="sr-only" for="query">Что вы ищете?</label>
+      <textarea id="query" name="query" rows="2" placeholder="Например: нужен перфоратор в аренду на выходные…" required></textarea>
+      <div class="search-bottom">
+        <span class="hint">Можно написать своими словами</span>
+        <button type="submit">Найти <span aria-hidden="true">↗</span></button>
+      </div>
+    </form>
+    <p class="status" id="status" role="status">Поиск подключается. Это стартовая версия интерфейса.</p>
+
+    <div class="examples">
+      <span>Например:</span>
+      <button type="button" data-example="Найти свежую скумбрию рядом">Скумбрия рядом</button>
+      <button type="button" data-example="Нужна дрель в аренду на выходные">Аренда инструмента</button>
+      <button type="button" data-example="Найти фару для Volkswagen Passat B8">Автозапчасть</button>
+    </div>
+  </main>
+
+  <footer>
+    <span class="footer-brand">NAYTIX</span>
+    <span>Ищем не ссылки. Ищем решение.</span>
+  </footer>
+  <script src="/app.js" defer></script>
+</body>
+</html>
