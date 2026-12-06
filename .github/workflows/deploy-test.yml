@@ -27,6 +27,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Run automated tests
+        run: npm test
+
       - name: Install Wrangler
         run: npm install --global wrangler@4
 
