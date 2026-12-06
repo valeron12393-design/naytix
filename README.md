@@ -34,8 +34,9 @@ One backend and one data model for:
 
 ## Development workflow
 
-- GitHub repository: this repository
-- Cloudflare: initial test environment
+- One working branch: `main`
+- Every push to `main` deploys only the isolated Cloudflare TEST Worker: `naytix-test`
+- Production is separate and is not deployed automatically
 - Production changes only after explicit user approval
 - Keep this project isolated from RADAR, Fonbet and BetCity
 - Do not enable paid Cloudflare products, paid models, or paid resources without explicit approval
