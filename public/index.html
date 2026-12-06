@@ -13,14 +13,17 @@
   <div class="page-glow page-glow-one"></div><div class="page-glow page-glow-two"></div>
   <header class="topbar">
     <a class="brand" href="/" aria-label="NAYTIX, главная">
-      <svg class="brand-mark" viewBox="0 0 64 64" role="img" aria-label="Эмблема NAYTIX">
+      <svg class="brand-mark" viewBox="0 0 120 90" role="img" aria-label="Фирменная эмблема NAYTIX">
         <defs>
-          <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8fcff"/><stop offset=".28" stop-color="#9eb9d9"/><stop offset=".58" stop-color="#416a9d"/><stop offset="1" stop-color="#162e55"/></linearGradient>
-          <linearGradient id="beam" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#22c9ff"/><stop offset="1" stop-color="#8deaff"/></linearGradient>
+          <linearGradient id="n-metal" x1="0" y1="0" x2=".2" y2="1"><stop stop-color="#fff"/><stop offset=".36" stop-color="#d9e8ff"/><stop offset="1" stop-color="#1760e9"/></linearGradient>
+          <linearGradient id="n-blue" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#153de0"/><stop offset=".55" stop-color="#087cff"/><stop offset="1" stop-color="#08d5f3"/></linearGradient>
+          <linearGradient id="n-beam" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#03bdf4"/><stop offset="1" stop-color="#1685ff"/></linearGradient>
+          <filter id="n-glow" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
         </defs>
-        <path d="M10 53V12h10l24 27V12h10v41H44L20 26v27z" fill="url(#metal)" stroke="#d7e8ff" stroke-width="1"/>
-        <path d="M36 28 57 7" fill="none" stroke="url(#beam)" stroke-width="4" stroke-linecap="round"/>
-        <path d="m48 7 9 0 0 9" fill="none" stroke="#8deaff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M8 78 25 9h28l25 29 18-29h17L96 78H67L42 49 34 78Z" fill="url(#n-metal)"/>
+        <path d="m35 78 10-39 25 29h29l14-51-28 25-12 17-17-19Z" fill="url(#n-blue)"/>
+        <path d="m55 61 61-55" stroke="url(#n-beam)" stroke-width="5" stroke-linecap="round" filter="url(#n-glow)"/>
+        <path d="m102 6 14 0-1 14" fill="none" stroke="#19cfff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
       <span>NAYTIX</span><small>НАЙДЁТСЯ ВСЁ</small>
     </a>
