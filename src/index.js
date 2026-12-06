@@ -25,7 +25,7 @@ function interpret(query, location) {
     : { intent: "buy", label: "Поиск товара или решения", score: 0 };
   const category = CATEGORIES.find(([, pattern]) => pattern.test(text))?.[0] || "Общая категория";
   const price = query.match(/(?:до|не дороже|максимум)\s*(\d[\d\s]{2,})\s*(?:₽|руб(?:лей|ля|лям)?|р\.)?/i);
-  const quantity = query.match(/(?:\b\d+\s*(?:шт\.?|штук|комплект\w*|кг|литр\w*|метр\w*)\b)/i);
+  const quantity = query.match(/(?:\b\d+\s*(?:шт\.?|штук|комплект\w*|кг|литр\w*|метр\w*))/i);
   const confidence = intent.score >= 2 ? "high" : intent.score === 1 ? "medium" : "low";
   return {
     intent: intent.intent,
