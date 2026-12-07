@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { searchMarketplaces } from "../src/marketplace-search.js";
 
-const listingPath = (domain) => domain === "wildberries.ru" ? "/catalog/123456/detail.aspx" : domain === "avito.ru" ? "/obyavlenie/test" : "/product/test";
+const listingPath = (domain) => domain === "wildberries.ru" ? "/catalog/123456/detail.aspx" : domain === "avito.ru" ? "/obyavlenie/123456789" : "/product/test";
 
 const plan = {
   phrase: "перфоратор",
