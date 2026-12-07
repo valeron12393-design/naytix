@@ -98,7 +98,7 @@ export default {
       if (!query || query.length > 500) return Response.json({ ok: false, error: "invalid_query", message: "Запрос должен содержать от 1 до 500 символов." }, { status: 400 });
       try {
         const plan = createSearchPlan({ query, context: body.context || {}, location: typeof body.location === "string" ? body.location : "" });
-        const results = await searchMarketplaces({ plan });
+        const results = await searchMarketplaces({ plan, apiKey: env.TINYFISH_API_KEY || "" });
         return Response.json({ ok: true, query, marketplaces: plan.marketplaces, ...results }, {
           headers: { "Cache-Control": "no-store" }
         });
