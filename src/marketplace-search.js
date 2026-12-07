@@ -26,7 +26,7 @@ function parsePrice(text) {
 function isListingUrl(value, source) {
   try {
     const path = new URL(value).pathname.toLowerCase();
-    if (/\/(?:category|categories|catalog|tags|search| подборки)(?:\/|$)/i.test(path)) return false;
+    if (/\/(?:category|categories|tags|search)(?:\/|$)/i.test(path)) return false;
     if (source === "ozon") return /\/product\//.test(path);
     if (source === "wildberries") return /\/catalog\/\d+\/detail\.aspx/.test(path) || /\/detail\.aspx/.test(path);
     return !/\/remont_i_stroitelstvo\/.*\/(?:perforatory|instrumenty)(?:\/|$)/.test(path);
@@ -49,7 +49,7 @@ function marketplaceQuery(source, query, location) {
   return source === "avito" && location ? cleanQuery + " " + location : cleanQuery;
 }
 
-async function tinyFishSearch({ source, name, domain, query, location, fetchImpl, apiKey }) {
+async function tinyFishSearch({ source, name, domain, query, location, fetchImpl, apiKey, maxPriceRub }) {
   const url = new URL(TINYFISH_SEARCH_URL);
   url.searchParams.set("query", marketplaceQuery(source, query, location));
   url.searchParams.set("include_domains", domain);
@@ -70,7 +70,7 @@ async function tinyFishSearch({ source, name, domain, query, location, fetchImpl
     const description = safeText(row?.snippet, 1200);
     if (!url || !title || !isListingUrl(url, source)) continue;
     const price = parsePrice(title + " " + description);
-    if (Number.isFinite(plan.filters?.maxPriceRub) && plan.filters.maxPriceRub > 0 && price !== null && price > plan.filters.maxPriceRub) continue;
+    if (Number.isFinite(maxPriceRub) && maxPriceRub > 0 && price !== null && price > maxPriceRub) continue;
     const offer = normalizeOffer({
       id: url,
       title,
@@ -85,7 +85,7 @@ async function tinyFishSearch({ source, name, domain, query, location, fetchImpl
   return { source, name, status: "ok", offers };
 }
 
-async function firecrawlSearch({ source, name, domain, query, location, fetchImpl }) {
+async function firecrawlSearch({ source, name, domain, query, location, fetchImpl, maxPriceRub }) {
   const searchQuery = marketplaceQuery(source, query, location);
   const response = await fetchImpl(FIRECRAWL_SEARCH_URL, {
     method: "POST",
@@ -113,12 +113,12 @@ async function firecrawlSearch({ source, name, domain, query, location, fetchImp
     const description = safeText(row?.description || row?.snippet, 1200);
     if (!url || !title || !isListingUrl(url, source)) continue;
     const price = parsePrice(title + " " + description);
-    if (Number.isFinite(plan.filters?.maxPriceRub) && plan.filters.maxPriceRub > 0 && price !== null && price > plan.filters.maxPriceRub) continue;
+    if (Number.isFinite(maxPriceRub) && maxPriceRub > 0 && price !== null && price > maxPriceRub) continue;
     const offer = normalizeOffer({
       id: url,
       title,
       description,
-      price: parsePrice(title + " " + description),
+      price,
       currency: "RUB",
       availability: "unknown",
       url
@@ -138,7 +138,8 @@ export async function searchMarketplaces({ plan, fetchImpl = fetch, apiKey = "" 
         domain: source.domain,
         query: source.queries[0] || plan.phrase,
         location: plan.geography.find(item => item.tier === "nearby")?.location || "",
-        fetchImpl
+        fetchImpl,
+        maxPriceRub: plan.filters?.maxPriceRub ?? null
       };
       return apiKey
         ? await tinyFishSearch({ ...args, apiKey })
