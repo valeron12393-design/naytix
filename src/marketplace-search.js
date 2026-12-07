@@ -13,10 +13,26 @@ function safeText(value, max = 500) {
 }
 
 function parsePrice(text) {
-  const match = safeText(text, 2000).match(/(?:от\s*)?(\d[\d\s\u00a0\u2009\u202f]{2,})\s*(?:₽|руб(?:\.|лей|ля)?)/i);
-  if (!match) return null;
-  const value = Number(match[1].replace(/[\s\u00a0\u2009\u202f]/g, ""));
-  return Number.isFinite(value) && value > 0 ? value : null;
+  const source = safeText(text, 2000);
+  const matches = source.matchAll(/(?:от\s*)?(\d{1,3}(?:[\s\u00a0\u2009\u202f.]\d{3})+|\d{4,}|\d{1,3})\s*(?:₽|руб(?:\.|лей|ля)?)/gi);
+  for (const match of matches) {
+    const digits = match[1].replace(/[\s\u00a0\u2009\u202f.]/g, "");
+    const value = Number(digits);
+    if (Number.isSafeInteger(value) && value >= 100) return value;
+  }
+  return null;
+}
+
+function isListingUrl(value, source) {
+  try {
+    const path = new URL(value).pathname.toLowerCase();
+    if (/\/(?:category|categories|catalog|tags|search| подборки)(?:\/|$)/i.test(path)) return false;
+    if (source === "ozon") return /\/product\//.test(path);
+    if (source === "wildberries") return /\/catalog\/\d+\/detail\.aspx/.test(path) || /\/detail\.aspx/.test(path);
+    return !/\/remont_i_stroitelstvo\/.*\/(?:perforatory|instrumenty)(?:\/|$)/.test(path);
+  } catch {
+    return false;
+  }
 }
 
 function validMarketplaceUrl(value, source) {
@@ -52,12 +68,14 @@ async function tinyFishSearch({ source, name, domain, query, location, fetchImpl
     const url = validMarketplaceUrl(row?.url, source);
     const title = safeText(row?.title, 240);
     const description = safeText(row?.snippet, 1200);
-    if (!url || !title) continue;
+    if (!url || !title || !isListingUrl(url, source)) continue;
+    const price = parsePrice(title + " " + description);
+    if (Number.isFinite(plan.filters?.maxPriceRub) && plan.filters.maxPriceRub > 0 && price !== null && price > plan.filters.maxPriceRub) continue;
     const offer = normalizeOffer({
       id: url,
       title,
       description,
-      price: parsePrice(title + " " + description),
+      price,
       currency: "RUB",
       availability: "unknown",
       url
@@ -93,7 +111,9 @@ async function firecrawlSearch({ source, name, domain, query, location, fetchImp
     const url = validMarketplaceUrl(row?.url, source);
     const title = safeText(row?.title, 240);
     const description = safeText(row?.description || row?.snippet, 1200);
-    if (!url || !title) continue;
+    if (!url || !title || !isListingUrl(url, source)) continue;
+    const price = parsePrice(title + " " + description);
+    if (Number.isFinite(plan.filters?.maxPriceRub) && plan.filters.maxPriceRub > 0 && price !== null && price > plan.filters.maxPriceRub) continue;
     const offer = normalizeOffer({
       id: url,
       title,
