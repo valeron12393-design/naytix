@@ -33,8 +33,8 @@ test("searches all three marketplaces concurrently and normalizes real result li
       });
     }
   });
-  assert.equal(calls.length, 3);
-  assert.deepEqual(calls.map(x => x.includeDomains[0]).sort(), ["avito.ru", "ozon.ru", "wildberries.ru"]);
+  assert.equal(calls.length, 6);
+  assert.deepEqual(calls.map(x => x.includeDomains[0]).sort(), ["avito.ru", "avito.ru", "ozon.ru", "ozon.ru", "wildberries.ru", "wildberries.ru"]);
   assert.equal(result.offers.length, 3);
   assert.equal(result.sources.every(x => x.status === "ok"), true);
   assert.equal(result.offers.every(x => x.availability === "unknown"), true);
@@ -85,10 +85,10 @@ test("uses TinyFish API key, domain filter and Russian search settings", async (
       });
     }
   });
-  assert.equal(calls.length, 3);
+  assert.equal(calls.length, 6);
   assert.equal(calls.every(call => call.options.method === "GET"), true);
   assert.equal(calls.every(call => call.options.headers["X-API-Key"] === "test-key-not-real"), true);
-  assert.deepEqual(calls.map(call => call.url.searchParams.get("include_domains")).sort(), ["avito.ru", "ozon.ru", "wildberries.ru"]);
+  assert.deepEqual(calls.map(call => call.url.searchParams.get("include_domains")).sort(), ["avito.ru", "avito.ru", "ozon.ru", "ozon.ru", "wildberries.ru", "wildberries.ru"]);
   assert.equal(calls.every(call => call.url.searchParams.get("location") === "RU"), true);
   assert.equal(calls.every(call => call.url.searchParams.get("language") === "ru"), true);
   assert.equal(result.provider, "TinyFish TinySearch");
