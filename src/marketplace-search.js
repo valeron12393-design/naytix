@@ -29,7 +29,8 @@ function isListingUrl(value, source) {
     if (/\/(?:category|categories|tags|search)(?:\/|$)/i.test(path)) return false;
     if (source === "ozon") return /\/product\//.test(path);
     if (source === "wildberries") return /\/catalog\/\d+\/detail\.aspx/.test(path) || /\/detail\.aspx/.test(path);
-    return !/\/remont_i_stroitelstvo\/.*\/(?:perforatory|instrumenty)(?:\/|$)/.test(path);
+    // Avito category/search pages aggregate many cities and products. Only accept a direct ad URL.
+    return /\/obyavlenie\/\d+(?:\/|$)/.test(path) || /\/item\/\d+(?:\/|$)/.test(path);
   } catch {
     return false;
   }
@@ -70,7 +71,7 @@ async function tinyFishSearch({ source, name, domain, query, location, fetchImpl
     const description = safeText(row?.snippet, 1200);
     if (!url || !title || !isListingUrl(url, source)) continue;
     const price = parsePrice(title + " " + description);
-    if (Number.isFinite(maxPriceRub) && maxPriceRub > 0 && price !== null && price > maxPriceRub) continue;
+    if (Number.isFinite(maxPriceRub) && maxPriceRub > 0 && (price === null || price > maxPriceRub)) continue;
     const offer = normalizeOffer({
       id: url,
       title,
