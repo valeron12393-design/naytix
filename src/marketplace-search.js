@@ -35,6 +35,7 @@ async function searchMarketplace({ source, name, domain, query, location, fetchI
     body: JSON.stringify({
       query: searchQuery,
       limit: 6,
+      location: location || "Russia",
       sources: ["web"],
       includeDomains: [domain]
     }),
