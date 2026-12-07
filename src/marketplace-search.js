@@ -46,7 +46,7 @@ function validMarketplaceUrl(value, source) {
 }
 
 function marketplaceQuery(source, query, location) {
-  const cleanQuery = safeText(query, 1800).replace(/^site:[^\s]+\s*/i, "");
+  const cleanQuery = safeText(query, 1800);
   return source === "avito" && location ? cleanQuery + " " + location : cleanQuery;
 }
 
@@ -132,29 +132,53 @@ async function firecrawlSearch({ source, name, domain, query, location, fetchImp
 export async function searchMarketplaces({ plan, fetchImpl = fetch, apiKey = "" }) {
   const provider = apiKey ? "TinyFish TinySearch" : "Firecrawl Web Search (keyless fallback)";
   const results = await Promise.all(plan.sources.map(async (source) => {
-    try {
-      const args = {
-        source: source.id,
-        name: source.name,
-        domain: source.domain,
-        query: source.queries[0] || plan.phrase,
-        location: plan.geography.find(item => item.tier === "nearby")?.location || "",
-        fetchImpl,
-        maxPriceRub: plan.filters?.maxPriceRub ?? null
-      };
-      return apiKey
-        ? await tinyFishSearch({ ...args, apiKey })
-        : await firecrawlSearch(args);
-    } catch (error) {
-      const message = safeText(error?.message, 120);
-      return {
-        source: source.id,
-        name: source.name,
-        status: error?.name === "TimeoutError" ? "timeout" : "error",
-        error: message,
-        offers: []
-      };
+    const location = plan.geography.find(item => item.tier === "nearby")?.location || "";
+    const baseQueries = Array.isArray(source.queries) ? source.queries : [];
+    // Keep site-scoped variants and add a plain-language fallback query so the
+    // provider can discover listings that are not indexed under the canonical path.
+    const fallbackQuery = [plan.phrase, "цена купить", plan.filters?.maxPriceRub ? "до " + plan.filters.maxPriceRub + " руб" : ""]
+      .filter(Boolean).join(" ");
+    const queries = [...new Set([...baseQueries, fallbackQuery].map(q => safeText(q, 1800)).filter(Boolean))].slice(0, 3);
+    const settled = await Promise.all(queries.map(async (query) => {
+      try {
+        const args = {
+          source: source.id,
+          name: source.name,
+          domain: source.domain,
+          query,
+          location: source.id === "avito" ? location : "",
+          fetchImpl,
+          maxPriceRub: plan.filters?.maxPriceRub ?? null
+        };
+        return apiKey
+          ? await tinyFishSearch({ ...args, apiKey })
+          : await firecrawlSearch(args);
+      } catch (error) {
+        return {
+          source: source.id,
+          name: source.name,
+          status: error?.name === "TimeoutError" ? "timeout" : "error",
+          error: safeText(error?.message, 120),
+          offers: []
+        };
+      }
+    }));
+    const unique = new Map();
+    for (const result of settled) {
+      for (const offer of result.offers) {
+        const key = offer.url || (offer.source + ":" + offer.id);
+        if (!unique.has(key)) unique.set(key, offer);
+      }
     }
+    const offers = [...unique.values()];
+    const failures = settled.filter(result => result.status !== "ok");
+    return {
+      source: source.id,
+      name: source.name,
+      status: failures.length === 0 ? "ok" : offers.length ? "partial" : failures.length === settled.length ? failures[0].status : "partial",
+      error: failures.length ? failures.map(result => result.error).filter(Boolean).join("; ").slice(0, 240) : null,
+      offers
+    };
   }));
   const offers = rankOffers(results.flatMap(result => result.offers));
   return {
