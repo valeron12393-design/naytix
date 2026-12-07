@@ -29,4 +29,4 @@ Cloudflare Workers backend and AI, with D1 as the planned primary database and R
 - Do not enable paid Cloudflare products, paid models or paid resources without explicit approval.
 
 ## Current stage
-The responsive interface and request API exist. The interpreter now supports a Cloudflare Workers AI binding using `@cf/zai-org/glm-4.7-flash`, with deterministic fallback if AI is unavailable. This is the first AI understanding layer, not yet the complete search agent. Real marketplace/service source adapters, parallel search orchestration, persistence, accounts, image search and notifications remain future stages.
+The responsive interface and request API exist. The interpreter now supports a Cloudflare Workers AI binding using `@cf/zai-org/glm-4.7-flash`, with deterministic fallback if AI is unavailable. This is the first AI understanding layer, not yet the complete search agent. A source-neutral offer schema and parallel adapter orchestrator are now implemented and covered by tests. No marketplace/service adapters are connected yet, so the system does not return live offers. Persistence, accounts, image search and notifications remain future stages.
