@@ -1,46 +1,32 @@
 # NAYTIX
 
-**NAYTIX (Найтикс)** is a real-world search assistant for Russia. It helps people find a practical way to get what they need: buy a product, rent equipment, find a service or specialist, arrange delivery, or locate a compatible alternative.
+**NAYTIX (Найтикс)** is an AI-powered real-world search assistant for Russia. People describe what they need in ordinary language; NAYTIX interprets the task, selects relevant search sources, compares actionable offers and expands the search when needed.
 
 ## Product principles
-
-- Search for real ways to satisfy a request, not just pages and links.
-- Understand natural-language requests and infer the intent.
+- Understand natural-language requests, context, constraints and intent rather than requiring exact keywords.
+- Search for practical ways to satisfy a request: buy, rent, repair, hire, deliver, find a compatible replacement or locate rare goods.
 - Select relevant sources and search them in parallel where legally and technically available.
-- Prefer nearby offers when appropriate, then expand geography and online delivery.
-- Show price, seller, distance, delivery, freshness, and confidence in availability.
+- Prefer nearby offers when proximity matters, then expand to the region and Russia-wide delivery.
+- Show price, seller, distance, delivery, freshness and confidence in availability.
 - Never present unverified stock or availability as confirmed.
 - Support image-based search, comparisons, saved searches and alerts.
-- Expand the search when the first results are empty, including compatible alternatives and specialist sources.
+- Expand search when initial results are empty, including compatible alternatives and specialist sources.
 
 ## Initial market
-
-Russia only. Public launch requires a separate check that the service works for users in Russia without a VPN. VPN use is acceptable during development and testing.
+Russia only. Before public launch, verify reachability and usability from Russian networks without a VPN. VPN use during development does not satisfy this launch requirement.
 
 ## Brand and interface
+NAYTIX palette: black, blue, light blue and white. Main interface is light, with a white background.
 
-- Name: NAYTIX
-- Palette: black, blue, light blue, white
-- Main interface: light theme with a white background
-- Black: primary text and contrast
-- Blue: primary actions and navigation
-- Light blue: highlights and secondary accents
-
-## Platform plan
-
-One backend and one data model for:
-- Responsive web app for desktop and iPhone
-- Dedicated Android APK (not a basic WebView wrapper)
+## Platform
+Cloudflare Workers backend and AI, with D1 as the planned primary database and R2 for file storage if needed. One shared backend and data model for responsive web, iOS web experience and a dedicated Android application.
 
 ## Development workflow
-
-- One working branch: `main`
-- Every push to `main` deploys only the isolated Cloudflare TEST Worker: `naytix-test`
-- Production is separate and is not deployed automatically
-- Production changes only after explicit user approval
-- Keep this project isolated from RADAR, Fonbet and BetCity
-- Do not enable paid Cloudflare products, paid models, or paid resources without explicit approval
+- Single working branch: `main`.
+- Every push to `main` deploys only the isolated Cloudflare TEST Worker: `naytix-test`.
+- Production is separate and changes only after explicit user approval.
+- Keep NAYTIX isolated from RADAR, Fonbet and BetCity.
+- Do not enable paid Cloudflare products, paid models or paid resources without explicit approval.
 
 ## Current stage
-
-Initial responsive interface and deterministic request interpretation are implemented. The API extracts intent, broad category, optional budget, quantity, and manually entered region. Automated tests cover the interpretation endpoint. Real marketplace and service-provider sources, persistence, accounts, notifications, and production deployment are not yet configured.
+The responsive interface and request API exist. The interpreter now supports a Cloudflare Workers AI binding using `@cf/zai-org/glm-4.7-flash`, with deterministic fallback if AI is unavailable. This is the first AI understanding layer, not yet the complete search agent. Real marketplace/service source adapters, parallel search orchestration, persistence, accounts, image search and notifications remain future stages.
