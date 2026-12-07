@@ -16,14 +16,23 @@ function searchPhrase(query, context) {
   return [...new Set(terms)].join(" ");
 }
 
+function extractBudgetRub(query) {
+  const match = String(query || "").match(/(?:до|не\\s+дороже|максимум|бюджет(?:\\s+до)?)\\s*(\\d[\\d\\s\\u00a0.,]*?)\\s*(тыс(?:яч)?|к)?(?=\\s|₽|руб|р\\.|$)/i);
+  if (!match) return null;
+  const value = Number(match[1].replace(/[\\s\\u00a0]/g, "").replace(",", "."));
+  if (!Number.isFinite(value) || value <= 0) return null;
+  const rub = Math.round(value * (match[2] ? 1000 : 1));
+  return rub > 0 && rub <= 100000000 ? rub : null;
+}
+
 export function createSearchPlan({ query, context = {}, location = "" }) {
   const cleanQuery = clean(query, 500);
   if (!cleanQuery) throw new TypeError("query_required");
   const intent = clean(context.intent, 30) || "buy";
   const phrase = searchPhrase(cleanQuery, context);
   const city = clean(location || context.constraints?.location, 100);
-  const maxPrice = Number.isFinite(context.constraints?.maxPriceRub) && context.constraints.maxPriceRub > 0
-    ? context.constraints.maxPriceRub : null;
+  const maxPrice = extractBudgetRub(cleanQuery) ?? (Number.isFinite(context.constraints?.maxPriceRub) && context.constraints.maxPriceRub > 0
+    ? context.constraints.maxPriceRub : null);
   const condition = clean(context.constraints?.condition, 40);
   const suffix = [condition, maxPrice ? "до " + maxPrice + " руб" : ""].filter(Boolean).join(" ");
   const term = [phrase, suffix].filter(Boolean).join(" ");
