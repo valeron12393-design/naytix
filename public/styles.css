@@ -194,3 +194,15 @@ h1 span{background:linear-gradient(105deg,#174bd5 0%,#238bfa 48%,#0bc6dc 78%,#76
   }
   .search-wrap:after{left:24px;right:24px}
 }
+
+
+/* AI interpretation details */
+.clarifying-question{
+  margin:16px 0 8px;padding:13px 15px;border:1px solid #9bc9ff;border-radius:14px;
+  background:linear-gradient(110deg,#edf6ff,#f1fbff);color:#123d82;font-weight:650;
+}
+.interpretation-details{
+  margin:10px 0;padding:12px 14px;border-radius:13px;background:#f5f8fd;
+  color:#405675;font-size:13px;line-height:1.65;
+}
+.clarifying-question[hidden],.interpretation-details[hidden]{display:none}
