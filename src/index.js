@@ -1,4 +1,5 @@
 import { createSearchPlan } from "./search-plan.js";
+import { searchMarketplaces } from "./marketplace-search.js";
 const INTENTS = [
   { intent: "rent", label: "Аренда", patterns: [/\bаренд\w*/i, /напрокат/i, /прокат/i, /взять\s+(?:на\s+время|в\s+аренду)/i, /на\s+выходные/i] },
   { intent: "service", label: "Услуга", patterns: [/\bмастер\w*/i, /ремонт/i, /почин\w*/i, /установ\w*/i, /услуг\w*/i, /специалист\w*/i, /вызвать/i, /сделать\s+работу/i] },
@@ -89,6 +90,21 @@ export default {
         }
       }
       return Response.json({ ok: true, query, ...fallbackInterpret(query, location) }, { headers: { "Cache-Control": "no-store" } });
+    }
+    if (url.pathname === "/api/search" && request.method === "POST") {
+      let body;
+      try { body = await request.json(); } catch { return Response.json({ ok: false, error: "invalid_json" }, { status: 400 }); }
+      const query = typeof body.query === "string" ? body.query.trim() : "";
+      if (!query || query.length > 500) return Response.json({ ok: false, error: "invalid_query", message: "Запрос должен содержать от 1 до 500 символов." }, { status: 400 });
+      try {
+        const plan = createSearchPlan({ query, context: body.context || {}, location: typeof body.location === "string" ? body.location : "" });
+        const results = await searchMarketplaces({ plan });
+        return Response.json({ ok: true, query, marketplaces: plan.marketplaces, ...results }, {
+          headers: { "Cache-Control": "no-store" }
+        });
+      } catch {
+        return Response.json({ ok: false, error: "marketplace_search_failed" }, { status: 502 });
+      }
     }
     if (url.pathname === "/api/search-plan" && request.method === "POST") {
       let body;
