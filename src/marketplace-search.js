@@ -29,8 +29,14 @@ function isListingUrl(value, source) {
     if (/\/(?:category|categories|tags|search)(?:\/|$)/i.test(path)) return false;
     if (source === "ozon") return /\/product\//.test(path);
     if (source === "wildberries") return /\/catalog\/\d+\/detail\.aspx/.test(path) || /\/detail\.aspx/.test(path);
-    // Avito category/search pages aggregate many cities and products. Only accept a direct ad URL.
-    return /\/obyavlenie\/\d+(?:\/|$)/.test(path) || /\/item\/\d+(?:\/|$)/.test(path);
+    // Avito direct ads commonly end in a numeric listing ID in the slug.
+    // Exclude category/search hubs, but accept current direct-listing URL shapes.
+    if (/\\/(?:catalog|search|popular|all)(?:\\/|$)/i.test(path)) return false;
+    const segments = path.split("/").filter(Boolean);
+    const last = segments.at(-1) || "";
+    return /\\/(?:obyavlenie|item)\\/\\d+(?:\\/|$)/.test(path)
+      || /[-_]\\d{8,}$/.test(last)
+      || /^\\d{8,}$/.test(last);
   } catch {
     return false;
   }
