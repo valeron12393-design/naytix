@@ -206,3 +206,24 @@ h1 span{background:linear-gradient(105deg,#174bd5 0%,#238bfa 48%,#0bc6dc 78%,#76
   color:#405675;font-size:13px;line-height:1.65;
 }
 .clarifying-question[hidden],.interpretation-details[hidden]{display:none}
+
+.market-results{margin-top:20px;padding-top:17px;border-top:1px solid #dfe9f7}
+.market-results[hidden]{display:none}
+.market-results-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.market-results-head strong{font-size:14px}
+.market-results-head span{color:#74849b;font-size:10px}
+.market-source-status{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:13px}
+.market-source{padding:7px 9px;border:1px solid #dce8f6;border-radius:9px;background:#fff;font-size:10px;font-weight:700}
+.source-ok{color:#137b58;border-color:#ccebdc;background:#f3fcf7}
+.source-error{color:#9a5c1a;border-color:#f0dfc8;background:#fffaf2}
+.market-offers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.offer-card{min-width:0;padding:13px;border:1px solid #dfe8f4;border-radius:13px;background:#fff;box-shadow:0 5px 15px rgba(25,70,130,.045)}
+.offer-source{display:inline-block;margin-bottom:7px;color:#2367cb;font-size:9px;font-weight:900;letter-spacing:.08em}
+.offer-card h4{margin:0 0 7px;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.offer-card p{margin:0 0 9px;color:#687990;font-size:11px;line-height:1.5}
+.offer-meta{display:flex;flex-direction:column;gap:4px;margin:9px 0;color:#6b7890;font-size:10px}
+.offer-meta strong{color:#15294a;font-size:12px}
+.offer-card a{display:inline-block;margin-top:3px;color:#1765d8;font-size:11px;font-weight:800;text-decoration:none}
+.offer-card a:hover{text-decoration:underline}
+.market-empty{grid-column:1/-1;margin:0;padding:14px;border:1px dashed #cbd9eb;border-radius:12px;color:#718199;font-size:12px;line-height:1.5}
+@media(max-width:520px){.market-offers{grid-template-columns:1fr}.market-results-head{align-items:flex-start;flex-direction:column}}
