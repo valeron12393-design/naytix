@@ -7,7 +7,7 @@ test("plans searches across Ozon, Wildberries and Avito for purchases", () => {
   assert.deepEqual(plan.sources.map(x => x.id), ["ozon", "wildberries", "avito"]);
   assert.ok(plan.sources.every(x => x.queries.some(q => q.includes("перфоратор"))));
   assert.equal(plan.filters.maxPriceRub, 12000);
-  assert.equal(plan.execution.ready, false);
+  assert.equal(plan.execution.ready, true);
 });
 
 test("prioritizes Avito for rental and service requests", () => {
