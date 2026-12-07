@@ -16,18 +16,27 @@ const CATEGORIES = [
 ];
 const AI_MODEL = "@cf/zai-org/glm-4.7-flash";
 
+function extractBudgetRub(query) {
+  const match = String(query || "").match(/(?:до|не\\s+дороже|максимум|бюджет(?:\\s+до)?)\\s*(\\d[\\d\\s\\u00a0.,]*?)\\s*(тыс(?:яч)?|к)?(?=\\s|₽|руб|р\\.|$)/i);
+  if (!match) return null;
+  const value = Number(match[1].replace(/[\\s\\u00a0]/g, "").replace(",", "."));
+  if (!Number.isFinite(value) || value <= 0) return null;
+  const rub = Math.round(value * (match[2] ? 1000 : 1));
+  return rub > 0 && rub <= 100000000 ? rub : null;
+}
+
 function fallbackInterpret(query, location) {
   const text = query.toLocaleLowerCase("ru-RU");
   const scored = INTENTS.map((item) => ({ ...item, score: item.patterns.reduce((sum, pattern) => sum + (pattern.test(text) ? 1 : 0), 0) })).sort((a, b) => b.score - a.score);
   const intent = scored[0].score ? scored[0] : { intent: "buy", label: "Поиск товара или решения", score: 0 };
   const category = CATEGORIES.find(([, pattern]) => pattern.test(text))?.[0] || "Общая категория";
-  const price = query.match(/(?:до|не дороже|максимум)\s*(\d[\d\s]{2,})\s*(?:₽|руб(?:лей|ля|лям)?|р\.)?/i);
+  const maxPriceRub = extractBudgetRub(query);
   const quantity = query.match(/(?:\b\d+\s*(?:шт\.?|штук|комплект\w*|кг|литр\w*|метр\w*))/i);
   const confidence = intent.score >= 2 ? "medium" : "low";
   return {
     intent: intent.intent, label: intent.label, category, item: query,
     confidence, confidenceLabel: confidence === "medium" ? "предварительно" : "нужно уточнение",
-    constraints: { maxPriceRub: price ? Number(price[1].replace(/\s/g, "")) : null, quantity: quantity?.[0] || null, location: location || null, time: null, condition: null },
+    constraints: { maxPriceRub, quantity: quantity?.[0] || null, location: location || null, time: null, condition: null },
     attributes: [], mustHave: [], preferences: [], clarifyingQuestion: null,
     aiPowered: false, searchAvailable: false, nextStage: "source_connection"
   };
@@ -38,7 +47,7 @@ function normalizeAIResult(raw, query, location) {
   const intent = intentValues.has(raw.intent) ? raw.intent : "availability";
   const labels = { buy: "Покупка", rent: "Аренда", service: "Услуга", alternative: "Аналоги и замена", delivery: "Доставка", availability: "Поиск наличия" };
   const confidence = ["high", "medium", "low"].includes(raw.confidence) ? raw.confidence : "low";
-  const price = Number.isFinite(raw.constraints?.maxPriceRub) && raw.constraints.maxPriceRub > 0 ? Math.round(raw.constraints.maxPriceRub) : null;
+  const price = extractBudgetRub(query) ?? (Number.isFinite(raw.constraints?.maxPriceRub) && raw.constraints.maxPriceRub > 0 ? Math.round(raw.constraints.maxPriceRub) : null);
   const quantity = typeof raw.constraints?.quantity === "string" ? raw.constraints.quantity.slice(0, 100) : null;
   const cleanList = (value) => Array.isArray(value) ? value.filter(x => typeof x === "string").slice(0, 10).map(x => x.slice(0, 120)) : [];
   return {
