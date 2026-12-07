@@ -75,6 +75,18 @@ form.addEventListener("submit", async (event) => {
       : "Не указан";
     document.querySelector("#result-quantity").textContent = result.constraints.quantity || "Не указано";
     document.querySelector("#result-location").textContent = result.constraints.location || "Не указан";
+    const question = document.querySelector("#result-question");
+    question.hidden = !result.clarifyingQuestion;
+    question.textContent = result.clarifyingQuestion ? "Уточните: " + result.clarifyingQuestion : "";
+    const details = document.querySelector("#result-details");
+    const detailParts = [];
+    if (result.constraints.time) detailParts.push("Срок: " + result.constraints.time);
+    if (result.constraints.condition) detailParts.push("Состояние: " + result.constraints.condition);
+    if (result.attributes?.length) detailParts.push("Характеристики: " + result.attributes.join(", "));
+    if (result.mustHave?.length) detailParts.push("Обязательно: " + result.mustHave.join(", "));
+    if (result.preferences?.length) detailParts.push("Пожелания: " + result.preferences.join(", "));
+    details.hidden = detailParts.length === 0;
+    details.textContent = detailParts.join(" · ");
     resultPanel.hidden = false;
     status.textContent = "Запрос разобран. Подключение реальных источников ещё впереди.";
     resultPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
