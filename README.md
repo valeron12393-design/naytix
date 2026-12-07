@@ -37,3 +37,5 @@ The responsive interface and request API exist. The interpreter now supports a C
 - The `/api/search-plan` endpoint creates source-specific search queries and geography expansion from the interpreted request.
 - Avito is prioritized for rentals and services; all three marketplaces are included for product purchases.
 - The planner does not claim to have searched or found offers. Live retrieval requires an approved search provider and compliant source access. No scraping of authenticated seller portals, cookies, CAPTCHAs or anti-bot controls.
+
+TEST deployment verification: TinyFish API credentials are read from the `TINYFISH_API_KEY` GitHub Actions secret and are never committed to the repository.
