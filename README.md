@@ -29,4 +29,11 @@ Cloudflare Workers backend and AI, with D1 as the planned primary database and R
 - Do not enable paid Cloudflare products, paid models or paid resources without explicit approval.
 
 ## Current stage
-The responsive interface and request API exist. The interpreter now supports a Cloudflare Workers AI binding using `@cf/zai-org/glm-4.7-flash`, with deterministic fallback if AI is unavailable. This is the first AI understanding layer, not yet the complete search agent. A source-neutral offer schema and parallel adapter orchestrator are now implemented and covered by tests. No marketplace/service adapters are connected yet, so the system does not return live offers. Persistence, accounts, image search and notifications remain future stages.
+The responsive interface and request API exist. The interpreter now supports a Cloudflare Workers AI binding using `@cf/zai-org/glm-4.7-flash`, with deterministic fallback if AI is unavailable. This is the first AI understanding layer, not yet the complete search agent. A source-neutral offer schema, parallel adapter orchestrator and marketplace-first search planner are implemented and covered by tests. Ozon, Wildberries and Avito are the first-priority sources. The planner builds site-scoped search queries and nearby → region → Russia-wide expansion. Live result retrieval is not active yet: no external search provider is configured, and no marketplace adapters are connected. Persistence, accounts, image search and notifications remain future stages.
+
+
+## First-priority marketplaces
+- Ozon, Wildberries and Avito are the initial search targets.
+- The `/api/search-plan` endpoint creates source-specific search queries and geography expansion from the interpreted request.
+- Avito is prioritized for rentals and services; all three marketplaces are included for product purchases.
+- The planner does not claim to have searched or found offers. Live retrieval requires an approved search provider and compliant source access. No scraping of authenticated seller portals, cookies, CAPTCHAs or anti-bot controls.
