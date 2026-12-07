@@ -73,7 +73,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/api/health") {
-      return Response.json({ ok: true, service: "naytix", environment: "test", stage: "ai-query-understanding", aiConfigured: Boolean(env.AI) }, { headers: { "Cache-Control": "no-store" } });
+      return Response.json({ ok: true, service: "naytix", environment: "test", stage: "live-marketplace-search", aiConfigured: Boolean(env.AI) }, { headers: { "Cache-Control": "no-store" } });
     }
     if (url.pathname === "/api/interpret" && request.method === "POST") {
       let body;
