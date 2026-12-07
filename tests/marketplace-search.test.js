@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { searchMarketplaces } from "../src/marketplace-search.js";
 
+const listingPath = (domain) => domain === "wildberries.ru" ? "/catalog/123456/detail.aspx" : domain === "avito.ru" ? "/obyavlenie/test" : "/product/test";
+
 const plan = {
   phrase: "перфоратор",
   sources: [
@@ -9,7 +11,8 @@ const plan = {
     { id: "wildberries", name: "Wildberries", domain: "wildberries.ru", queries: ["перфоратор"] },
     { id: "avito", name: "Avito", domain: "avito.ru", queries: ["перфоратор"] }
   ],
-  geography: [{ tier: "nearby", location: "Казань" }]
+  geography: [{ tier: "nearby", location: "Казань" }],
+  filters: { maxPriceRub: 10000 }
 };
 
 test("searches all three marketplaces concurrently and normalizes real result links", async () => {
