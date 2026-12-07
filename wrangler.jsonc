@@ -3,6 +3,7 @@
   "name": "naytix-test",
   "main": "src/index.js",
   "compatibility_date": "2026-12-06",
+  "ai": { "binding": "AI" },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
