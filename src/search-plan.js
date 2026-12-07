@@ -17,9 +17,9 @@ function searchPhrase(query, context) {
 }
 
 function extractBudgetRub(query) {
-  const match = String(query || "").match(/(?:до|не\\s+дороже|максимум|бюджет(?:\\s+до)?)\\s*(\\d[\\d\\s\\u00a0.,]*?)\\s*(тыс(?:яч)?|к)?(?=\\s|₽|руб|р\\.|$)/i);
+  const match = String(query || "").match(/(?:до|не\s+дороже|максимум|бюджет(?:\s+до)?)\s*(\d[\d\s\u00a0.,]*?)\s*(тыс(?:яч)?|к)?(?=\s|₽|руб|р\.|$)/i);
   if (!match) return null;
-  const value = Number(match[1].replace(/[\\s\\u00a0]/g, "").replace(",", "."));
+  const value = Number(match[1].replace(/[\s\u00a0]/g, "").replace(",", "."));
   if (!Number.isFinite(value) || value <= 0) return null;
   const rub = Math.round(value * (match[2] ? 1000 : 1));
   return rub > 0 && rub <= 100000000 ? rub : null;

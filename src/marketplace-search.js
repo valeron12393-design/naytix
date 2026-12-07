@@ -31,12 +31,12 @@ function isListingUrl(value, source) {
     if (source === "wildberries") return /\/catalog\/\d+\/detail\.aspx/.test(path) || /\/detail\.aspx/.test(path);
     // Avito direct ads commonly end in a numeric listing ID in the slug.
     // Exclude category/search hubs, but accept current direct-listing URL shapes.
-    if (/\\/(?:catalog|search|popular|all)(?:\\/|$)/i.test(path)) return false;
+    if (/\/(?:catalog|search|popular|all)(?:\/|$)/i.test(path)) return false;
     const segments = path.split("/").filter(Boolean);
     const last = segments.at(-1) || "";
-    return /\\/(?:obyavlenie|item)\\/\\d+(?:\\/|$)/.test(path)
-      || /[-_]\\d{8,}$/.test(last)
-      || /^\\d{8,}$/.test(last);
+    return /\/(?:obyavlenie|item)\/\d+(?:\/|$)/.test(path)
+      || /[-_]\d{8,}$/.test(last)
+      || /^\d{8,}$/.test(last);
   } catch {
     return false;
   }
