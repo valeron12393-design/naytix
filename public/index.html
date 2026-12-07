@@ -62,7 +62,12 @@
           </div>
           <p id="result-question" class="clarifying-question" hidden></p>
           <p id="result-details" class="interpretation-details" hidden></p>
-          <p>Это разбор запроса, а не найденные предложения. Реальные площадки будут подключены на следующем этапе.</p>
+          <section id="market-results" class="market-results" hidden aria-live="polite">
+            <div class="market-results-head"><strong>Найденные предложения</strong><span id="market-results-note">Поиск по площадкам</span></div>
+            <div id="market-source-status" class="market-source-status"></div>
+            <div id="market-offers" class="market-offers"></div>
+          </section>
+          <p>Результаты поступают из публичного интернет-поиска. Наличие и цена требуют проверки на странице продавца.</p>
         </section>
         <div class="examples"><span>Популярные запросы</span>
           <button type="button" data-example="Найти свежую скумбрию рядом"><i class="example-dot food"></i>Продукты</button>
