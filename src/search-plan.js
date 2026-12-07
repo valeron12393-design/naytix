@@ -57,7 +57,7 @@ export function createSearchPlan({ query, context = {}, location = "" }) {
     sources,
     geography,
     filters: { maxPriceRub: maxPrice, condition: condition || null },
-    execution: { ready: false, reason: "search_provider_not_configured", requiresExternalSearchProvider: true },
+    execution: { ready: true, reason: "live_public_web_search", requiresExternalSearchProvider: false, provider: "Firecrawl keyless search" },
     generatedAt: new Date().toISOString()
   };
 }
