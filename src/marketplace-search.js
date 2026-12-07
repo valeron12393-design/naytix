@@ -114,7 +114,7 @@ async function firecrawlSearch({ source, name, domain, query, location, fetchImp
     const description = safeText(row?.description || row?.snippet, 1200);
     if (!url || !title || !isListingUrl(url, source)) continue;
     const price = parsePrice(title + " " + description);
-    if (Number.isFinite(maxPriceRub) && maxPriceRub > 0 && price !== null && price > maxPriceRub) continue;
+    if (Number.isFinite(maxPriceRub) && maxPriceRub > 0 && (price === null || price > maxPriceRub)) continue;
     const offer = normalizeOffer({
       id: url,
       title,
