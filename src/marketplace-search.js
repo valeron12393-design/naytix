@@ -9,13 +9,13 @@ const ALLOWED_HOSTS = {
 };
 
 function safeText(value, max = 500) {
-  return typeof value === "string" ? value.replace(/\\s+/g, " ").trim().slice(0, max) : "";
+  return typeof value === "string" ? value.replace(/\s+/g, " ").trim().slice(0, max) : "";
 }
 
 function parsePrice(text) {
-  const match = safeText(text, 2000).match(/(?:от\\s*)?(\\d[\\d\\s\\u00a0\\u2009\\u202f]{2,})\\s*(?:₽|руб(?:\\.|лей|ля)?)/i);
+  const match = safeText(text, 2000).match(/(?:от\s*)?(\d[\d\s\u00a0\u2009\u202f]{2,})\s*(?:₽|руб(?:\.|лей|ля)?)/i);
   if (!match) return null;
-  const value = Number(match[1].replace(/[\\s\\u00a0\\u2009\\u202f]/g, ""));
+  const value = Number(match[1].replace(/[\s\u00a0\u2009\u202f]/g, ""));
   return Number.isFinite(value) && value > 0 ? value : null;
 }
 
@@ -29,7 +29,7 @@ function validMarketplaceUrl(value, source) {
 }
 
 function marketplaceQuery(source, query, location) {
-  const cleanQuery = safeText(query, 1800).replace(/^site:[^\\s]+\\s*/i, "");
+  const cleanQuery = safeText(query, 1800).replace(/^site:[^\s]+\s*/i, "");
   return source === "avito" && location ? cleanQuery + " " + location : cleanQuery;
 }
 
