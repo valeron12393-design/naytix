@@ -25,7 +25,7 @@ test("searches all three marketplaces concurrently and normalizes real result li
         data: { web: [{
           title: "Перфоратор SDS-plus 8 990 ₽",
           description: "Наличие уточняйте у продавца",
-          url: "https://www." + domain + "/product/test"
+          url: "https://www." + domain + listingPath(domain)
         }] }
       });
     }
@@ -77,7 +77,7 @@ test("uses TinyFish API key, domain filter and Russian search settings", async (
         results: [{
           title: "Перфоратор SDS-plus 5 616 ₽",
           snippet: "Б/у, в хорошем состоянии",
-          url: "https://www." + domain + "/listing/test"
+          url: "https://www." + domain + listingPath(domain)
         }]
       });
     }
@@ -104,4 +104,20 @@ test("keeps Firecrawl as a keyless fallback when TinyFish key is absent", async 
   });
   assert.match(result.provider, /Firecrawl/);
   assert.equal(result.offers.length, 1);
+});
+
+
+test("parses dotted thousands and excludes offers above the requested budget", async () => {
+  const result = await searchMarketplaces({
+    plan: { ...plan, sources: [plan.sources[0]] },
+    apiKey: "test-key",
+    fetchImpl: async () => Response.json({
+      results: [
+        { title: "Перфоратор Bosch", snippet: "Цена: 3.500₽", url: "https://www.ozon.ru/product/bosch" },
+        { title: "Перфоратор Makita", snippet: "Цена: 10 990 ₽", url: "https://www.ozon.ru/product/makita" },
+        { title: "Перфоратор PIT", snippet: "Цена: 5 616 ₽", url: "https://www.ozon.ru/product/pit" }
+      ]
+    })
+  });
+  assert.deepEqual(result.offers.map(offer => offer.price), [3500, 5616]);
 });
