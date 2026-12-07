@@ -34,14 +34,19 @@ export function rankOffers(offers) {
   );
 }
 
+function withTimeout(promise, timeoutMs) {
+  let timer;
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("source_timeout")), timeoutMs); })
+  ]).finally(() => clearTimeout(timer));
+}
+
 export async function searchSources({ adapters = [], query, context = {}, timeoutMs = 8000 }) {
   const settled = await Promise.all(adapters.map(async (adapter) => {
     if (!adapter || typeof adapter.search !== "function" || !adapter.id) return { source: adapter?.id || "invalid", status: "skipped", offers: [] };
     try {
-      const result = await Promise.race([
-        adapter.search({ query, context }),
-        new Promise((_, reject) => setTimeout(() => reject(new Error("source_timeout")), timeoutMs))
-      ]);
+      const result = await withTimeout(Promise.resolve().then(() => adapter.search({ query, context })), timeoutMs);
       const offers = Array.isArray(result) ? result.map((item) => normalizeOffer(item, adapter.id)).filter(Boolean) : [];
       return { source: adapter.id, status: "ok", offers };
     } catch (error) {
