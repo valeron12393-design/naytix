@@ -62,3 +62,46 @@ test("isolates a failed marketplace while returning the other sources", async ()
   assert.equal(result.sources.find(x => x.id === "ozon").status, "error");
   assert.equal(result.sources.filter(x => x.status === "ok").length, 2);
 });
+
+
+test("uses TinyFish API key, domain filter and Russian search settings", async () => {
+  const calls = [];
+  const result = await searchMarketplaces({
+    plan,
+    apiKey: "test-key-not-real",
+    fetchImpl: async (url, options) => {
+      calls.push({ url: new URL(url), options });
+      const domain = calls.at(-1).url.searchParams.get("include_domains");
+      return Response.json({
+        query: "перфоратор",
+        results: [{
+          title: "Перфоратор SDS-plus 5 616 ₽",
+          snippet: "Б/у, в хорошем состоянии",
+          url: "https://www." + domain + "/listing/test"
+        }]
+      });
+    }
+  });
+  assert.equal(calls.length, 3);
+  assert.equal(calls.every(call => call.options.method === "GET"), true);
+  assert.equal(calls.every(call => call.options.headers["X-API-Key"] === "test-key-not-real"), true);
+  assert.deepEqual(calls.map(call => call.url.searchParams.get("include_domains")).sort(), ["avito.ru", "ozon.ru", "wildberries.ru"]);
+  assert.equal(calls.every(call => call.url.searchParams.get("location") === "RU"), true);
+  assert.equal(calls.every(call => call.url.searchParams.get("language") === "ru"), true);
+  assert.equal(result.provider, "TinyFish TinySearch");
+  assert.equal(result.offers.length, 3);
+  assert.equal(result.offers.every(offer => offer.price === 5616), true);
+  assert.equal(result.offers.every(offer => offer.availability === "unknown"), true);
+});
+
+test("keeps Firecrawl as a keyless fallback when TinyFish key is absent", async () => {
+  const result = await searchMarketplaces({
+    plan: { ...plan, sources: [plan.sources[0]] },
+    fetchImpl: async (_url, options) => Response.json({
+      success: true,
+      data: { web: [{ title: "Перфоратор 8 990 ₽", url: "https://www.ozon.ru/product/test" }] }
+    })
+  });
+  assert.match(result.provider, /Firecrawl/);
+  assert.equal(result.offers.length, 1);
+});
