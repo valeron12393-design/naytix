@@ -1,7 +1,7 @@
 const MARKETPLACES = [
-  { id: "ozon", name: "Ozon", domain: "ozon.ru", paths: ["site:ozon.ru/product", "site:ozon.ru"] , modes: ["buy", "alternative", "availability"] },
-  { id: "wildberries", name: "Wildberries", domain: "wildberries.ru", paths: ["site:wildberries.ru/catalog", "site:wildberries.ru"] , modes: ["buy", "alternative", "availability"] },
-  { id: "avito", name: "Avito", domain: "avito.ru", paths: ["site:avito.ru"] , modes: ["buy", "rent", "service", "alternative", "availability"] }
+  { id: "ozon", name: "Ozon", domain: "ozon.ru", paths: ["", ""] , modes: ["buy", "alternative", "availability"] },
+  { id: "wildberries", name: "Wildberries", domain: "wildberries.ru", paths: ["", ""] , modes: ["buy", "alternative", "availability"] },
+  { id: "avito", name: "Avito", domain: "avito.ru", paths: [""] , modes: ["buy", "rent", "service", "alternative", "availability"] }
 ];
 
 function clean(value, max = 180) {
@@ -38,9 +38,9 @@ export function createSearchPlan({ query, context = {}, location = "" }) {
   const term = [phrase, suffix].filter(Boolean).join(" ");
   const sources = MARKETPLACES.filter(source => source.modes.includes(intent)).map(source => {
     const queries = [];
-    if (source.id === "avito" && city) queries.push(`${source.paths[0]} ${term} ${city}`);
-    queries.push(`${source.paths[0]} ${term}`);
-    if (source.paths[1]) queries.push(`${source.paths[1]} ${term}`);
+    if (source.id === "avito" && city) queries.push([term, city].filter(Boolean).join(" "));
+    queries.push(term);
+    queries.push([term, "купить цена"].filter(Boolean).join(" "));
     return {
       id: source.id,
       name: source.name,

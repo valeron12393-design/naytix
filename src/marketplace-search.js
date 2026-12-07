@@ -56,12 +56,12 @@ function marketplaceQuery(source, query, location) {
   return source === "avito" && location ? cleanQuery + " " + location : cleanQuery;
 }
 
-async function tinyFishSearch({ source, name, domain, query, location, fetchImpl, apiKey, maxPriceRub }) {
+async function tinyFishSearch({ source, name, domain, query, location, page = 0, fetchImpl, apiKey, maxPriceRub }) {
   const url = new URL(TINYFISH_SEARCH_URL);
   url.searchParams.set("query", marketplaceQuery(source, query, location));
   url.searchParams.set("include_domains", domain);
   url.searchParams.set("location", "RU");
-  url.searchParams.set("language", "ru");
+  url.searchParams.set("language", "ru");\n  url.searchParams.set("page", String(page));
   const response = await fetchImpl(url.toString(), {
     method: "GET",
     headers: { "X-API-Key": apiKey, "Accept": "application/json" },
