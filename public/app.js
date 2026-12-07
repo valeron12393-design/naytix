@@ -1,3 +1,59 @@
+
+function renderMarketplaceResults(result) {
+  const panel = document.querySelector("#market-results");
+  const statuses = document.querySelector("#market-source-status");
+  const offers = document.querySelector("#market-offers");
+  const note = document.querySelector("#market-results-note");
+  statuses.replaceChildren();
+  offers.replaceChildren();
+  panel.hidden = false;
+  note.textContent = result.provider || "Публичный интернет-поиск";
+
+  for (const source of result.sources || []) {
+    const item = document.createElement("span");
+    item.className = "market-source " + (source.status === "ok" ? "source-ok" : "source-error");
+    const state = source.status === "ok" ? "найдено: " + source.count : "поиск недоступен";
+    item.textContent = source.name + " · " + state;
+    statuses.append(item);
+  }
+
+  for (const offer of result.offers || []) {
+    const card = document.createElement("article");
+    card.className = "offer-card";
+    const source = document.createElement("span");
+    source.className = "offer-source";
+    source.textContent = ({ ozon: "OZON", wildberries: "WILDBERRIES", avito: "AVITO" })[offer.source] || offer.source;
+    const title = document.createElement("h4");
+    title.textContent = offer.title;
+    card.append(source, title);
+    if (offer.description) {
+      const description = document.createElement("p");
+      description.textContent = offer.description;
+      card.append(description);
+    }
+    const meta = document.createElement("div");
+    meta.className = "offer-meta";
+    const price = document.createElement("strong");
+    price.textContent = offer.price ? offer.price.toLocaleString("ru-RU") + " ₽ · цена из сниппета" : "Цена не указана";
+    const availability = document.createElement("span");
+    availability.textContent = "Наличие не подтверждено";
+    meta.append(price, availability);
+    const link = document.createElement("a");
+    link.href = offer.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "Открыть на площадке ↗";
+    card.append(meta, link);
+    offers.append(card);
+  }
+
+  if (!result.offers?.length) {
+    const empty = document.createElement("p");
+    empty.className = "market-empty";
+    empty.textContent = "Пока не удалось получить карточки. Проверьте доступность площадок или попробуйте уточнить запрос.";
+    offers.append(empty);
+  }
+}
 const form = document.querySelector("#search-form");
 const input = document.querySelector("#query");
 const locationInput = document.querySelector("#location");
@@ -88,7 +144,24 @@ form.addEventListener("submit", async (event) => {
     details.hidden = detailParts.length === 0;
     details.textContent = detailParts.join(" · ");
     resultPanel.hidden = false;
-    status.textContent = "Запрос разобран. Подключение реальных источников ещё впереди.";
+    status.textContent = "Ищем предложения на Ozon, Wildberries и Avito…";
+    document.querySelector("#market-results").hidden = true;
+    try {
+      const searchResponse = await fetch("/api/search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query, location: locationInput.value.trim(), context: result })
+      });
+      const searchResult = await searchResponse.json();
+      if (!searchResponse.ok || !searchResult.ok) throw new Error(searchResult.error || "search_failed");
+      renderMarketplaceResults(searchResult);
+      const total = searchResult.offers?.length || 0;
+      status.textContent = total
+        ? "Поиск завершён. Найдено предложений: " + total + ". Наличие проверяйте у продавца."
+        : "Площадки проверены, подходящие карточки пока не получены.";
+    } catch {
+      status.textContent = "Не удалось выполнить поиск по площадкам. Попробуйте ещё раз.";
+    }
     resultPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
   } catch {
     status.textContent = "Не удалось обработать запрос. Попробуйте ещё раз.";
