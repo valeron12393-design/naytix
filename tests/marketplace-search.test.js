@@ -33,7 +33,7 @@ test("searches all three marketplaces concurrently and normalizes real result li
       });
     }
   });
-  assert.equal(calls.length, 12);
+  assert.equal(calls.length, 18);
   assert.equal(calls.every(x => ["avito.ru", "ozon.ru", "wildberries.ru"].includes(x.includeDomains[0])), true);\n  assert.deepEqual(new Set(calls.map(x => x.includeDomains[0])), new Set(["avito.ru", "ozon.ru", "wildberries.ru"]));
   assert.equal(result.offers.length, 3);
   assert.equal(result.sources.every(x => x.status === "ok"), true);
@@ -85,7 +85,7 @@ test("uses TinyFish API key, domain filter and Russian search settings", async (
       });
     }
   });
-  assert.equal(calls.length, 12);
+  assert.equal(calls.length, 18);
   assert.equal(calls.every(call => call.options.method === "GET"), true);
   assert.equal(calls.every(call => call.options.headers["X-API-Key"] === "test-key-not-real"), true);
   assert.equal(calls.every(call => ["avito.ru", "ozon.ru", "wildberries.ru"].includes(call.url.searchParams.get("include_domains"))), true);\n  assert.deepEqual(new Set(calls.map(call => call.url.searchParams.get("include_domains"))), new Set(["avito.ru", "ozon.ru", "wildberries.ru"]));
