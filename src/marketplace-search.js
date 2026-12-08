@@ -61,7 +61,8 @@ async function tinyFishSearch({ source, name, domain, query, location, page = 0,
   url.searchParams.set("query", marketplaceQuery(source, query, location));
   url.searchParams.set("include_domains", domain);
   url.searchParams.set("location", "RU");
-  url.searchParams.set("language", "ru");\n  url.searchParams.set("page", String(page));
+  url.searchParams.set("language", "ru");
+  url.searchParams.set("page", String(page));
   const response = await fetchImpl(url.toString(), {
     method: "GET",
     headers: { "X-API-Key": apiKey, "Accept": "application/json" },
@@ -145,7 +146,7 @@ export async function searchMarketplaces({ plan, fetchImpl = fetch, apiKey = "" 
     const fallbackQuery = [plan.phrase, "цена купить", plan.filters?.maxPriceRub ? "до " + plan.filters.maxPriceRub + " руб" : ""]
       .filter(Boolean).join(" ");
     const queries = [...new Set([...baseQueries, fallbackQuery].map(q => safeText(q, 1800)).filter(Boolean))].slice(0, 3);
-    const settled = await Promise.all(queries.map(async (query) => {
+    const settled = await Promise.all(queries.flatMap(query => (apiKey ? [0, 1] : [0]).map(async page => {
       try {
         const args = {
           source: source.id,
@@ -157,7 +158,7 @@ export async function searchMarketplaces({ plan, fetchImpl = fetch, apiKey = "" 
           maxPriceRub: plan.filters?.maxPriceRub ?? null
         };
         return apiKey
-          ? await tinyFishSearch({ ...args, apiKey })
+          ? await tinyFishSearch({ ...args, apiKey, page })
           : await firecrawlSearch(args);
       } catch (error) {
         return {
@@ -168,7 +169,7 @@ export async function searchMarketplaces({ plan, fetchImpl = fetch, apiKey = "" 
           offers: []
         };
       }
-    }));
+    })));
     const unique = new Map();
     for (const result of settled) {
       for (const offer of result.offers) {

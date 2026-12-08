@@ -26,7 +26,8 @@ test("rejects empty search queries", () => {
   assert.throws(() => createSearchPlan({ query: "  " }), /query_required/);
 });
 
-\ntest("uses plain marketplace queries without brittle site path operators", () => {
+
+test("uses plain marketplace queries without brittle site path operators", () => {
   const plan = createSearchPlan({ query: "Кроссовки Adidas до 5тыс", context: { intent: "buy", item: "кроссовки Adidas", constraints: { maxPriceRub: 5000 } } });
   assert.equal(plan.filters.maxPriceRub, 5000);
   assert.ok(plan.sources.every(source => source.queries.every(query => !/\\bsite:/i.test(query))));
