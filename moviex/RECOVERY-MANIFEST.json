@@ -1,0 +1,24 @@
+{
+  "project": "MOVIEX",
+  "archiveStatus": "recovered-source-snapshot",
+  "createdAt": "2026-12-23",
+  "repository": "valeron12393-design/naytix",
+  "branch": "moviex-source-archive",
+  "secretsExcluded": true,
+  "currentSnapshot": {
+    "src/package.json": {"bytes": 92, "sha256": "0ea3453ffd10670f7f5d0c1f5df027bd9555f712288bda3cd5745f510a4fdd2b", "source": "uploaded moviex-source-backup.zip"},
+    "src/api/search.js": {"bytes": 3594, "sha256": "a633b1a841b5756c66cfab3451ad707c38ce29cea6bee9679aa99c42fb1a35b4", "source": "uploaded moviex-source-backup.zip"},
+    "src/api/telegram/webhook.js": {"bytes": 10320, "sha256": "e90c0c5ed0bcdb8cf1ecfb9cb0139128d728a20645624495fd63b5bf26a3b13e", "source": "uploaded moviex-source-backup.zip"},
+    "src/api/setup.js": {"bytes": 1592, "sha256": "ce2af427729e74b6fca986abd8473089a21f83756ffc8c03735f7b6b827bcb73", "source": "user-pasted complete setup.js recovered from earlier Vercel deployment"}
+  },
+  "legacySnapshot": {
+    "legacy/src/api/health.js": {"bytes": 336, "sha256": "229ce14840138f2ddb0d6311abd1c1eae819f64664db9cbf089df477b3d5ed9a", "source": "earlier Vercel deployment"},
+    "legacy/src/index.html": {"bytes": 1411, "sha256": "5fbe3f3068102840ef65870ff144a95791f2161f7a76fb79dae97d3f60825949", "source": "earlier Vercel deployment"},
+    "legacy/src/vercel.json": {"bytes": 48, "sha256": "9bc124fe251390c0dcdd7857f429733dcf73d9f2bb770a3eb408411bff28a5fd", "source": "earlier Vercel deployment"}
+  },
+  "notes": [
+    "The current recovered search endpoint queries RUTUBE only.",
+    "VK and Crawlora integration are not present in the recovered current snapshot.",
+    "Legacy files are preserved separately and are not part of the current production source tree."
+  ]
+}
