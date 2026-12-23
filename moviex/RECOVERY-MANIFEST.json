@@ -7,7 +7,7 @@
   "secretsExcluded": true,
   "activeSource": {
     "authoritative": true,
-    "lastCodeCommit": "73537a3ad137191bc8d7e203a4c29b02f37a23fd",
+    "lastCodeCommit": "299f84db8ef96dc945d539a39046c07061a8e3e0",
     "files": [
       "src/api/search.js",
       "src/api/telegram/webhook.js",
@@ -22,7 +22,8 @@
       "Active loose files are the authoritative source for new deployments.",
       "The search endpoint uses independent DuckDuckGo web discovery with Bing fallback, VK search, RUTUBE search, poster lookup and private cache.",
       "Favorites are stored in the private Vercel Blob store.",
-      "Scheduled favorites monitoring is configured twice daily in Europe/Moscow time."
+      "Scheduled favorites monitoring is configured twice daily in Europe/Moscow time.",
+      "Two daily monitoring windows use two 5-title batches each, allowing up to 10 favorites to be checked twice daily within the free Crawlora budget."
     ]
   },
   "originalRecoveryBundle": {
