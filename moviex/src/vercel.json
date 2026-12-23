@@ -1,14 +1,25 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/search.js": {
+      "maxDuration": 60
+    },
+    "api/monitor.js": {
+      "maxDuration": 60
+    }
+  },
   "schedules": {
     "moviex-morning": {
       "path": "/api/monitor",
       "schedule": "0 8 * * *",
-      "requestMethod": "GET"
+      "requestMethod": "GET",
+      "timezone": "Europe/Moscow"
     },
     "moviex-evening": {
       "path": "/api/monitor",
       "schedule": "0 20 * * *",
-      "requestMethod": "GET"
+      "requestMethod": "GET",
+      "timezone": "Europe/Moscow"
     }
   }
 }
