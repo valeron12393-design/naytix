@@ -9,7 +9,8 @@ The current MOVIEX implementation is maintained as ordinary files under `src/`:
 - `src/api/telegram/webhook.js`: Telegram commands, film cards, favorites, manual checks and recommendations.
 - `src/api/monitor.js`: scheduled checks of saved favorites and notifications for newly found links.
 - `src/api/setup.js`: guarded Telegram webhook setup.
-- `src/api/health.js`: safe configuration health check.\n- Optional `GROQ_API_KEY` enables the Russian AI evidence summary using Groq free-tier model `openai/gpt-oss-20b`; the key is stored only in Vercel Environment Variables and is not included in the repository.
+- `src/api/health.js`: safe configuration health check.
+- Optional `GROQ_API_KEY` enables the Russian AI evidence summary using Groq free-tier model `openai/gpt-oss-20b`; the key is stored only in Vercel Environment Variables and is not included in the repository.
 - `src/vercel.json`: Moscow-time twice-daily schedules and function limits.
 - `src/package.json`, `src/extract.cjs`: runtime dependencies and guarded recovery bootstrap.
 
