@@ -7,7 +7,7 @@
   "secretsExcluded": true,
   "activeSource": {
     "authoritative": true,
-    "lastCodeCommit": "299f84db8ef96dc945d539a39046c07061a8e3e0",
+    "lastCodeCommit": "51a646304fe8d101beb42f2bcbafff4eb42f5cb6",
     "files": [
       "src/api/search.js",
       "src/api/telegram/webhook.js",
@@ -23,7 +23,8 @@
       "The search endpoint uses independent DuckDuckGo web discovery with Bing fallback, VK search, RUTUBE search, poster lookup and private cache.",
       "Favorites are stored in the private Vercel Blob store.",
       "Scheduled favorites monitoring is configured twice daily in Europe/Moscow time.",
-      "Two daily monitoring windows use two 5-title batches each, allowing up to 10 favorites to be checked twice daily within the free Crawlora budget."
+      "Two daily monitoring windows use two 5-title batches each, allowing up to 10 favorites to be checked twice daily within the free Crawlora budget.",
+      "Optional Groq free-tier integration is present; set GROQ_API_KEY in Vercel Preview and Production to enable model-generated summaries. No key is stored in Git."
     ]
   },
   "originalRecoveryBundle": {
