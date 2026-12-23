@@ -9,29 +9,11 @@
     }
   },
   "schedules": {
-    "moviex-morning-batch-1": {
+    "moviex-daily-favorites-check": {
       "path": "/api/monitor",
-      "schedule": "0 8 * * *",
-      "requestMethod": "GET",
-      "timezone": "Europe/Moscow"
-    },
-    "moviex-morning-batch-2": {
-      "path": "/api/monitor",
-      "schedule": "15 8 * * *",
-      "requestMethod": "GET",
-      "timezone": "Europe/Moscow"
-    },
-    "moviex-evening-batch-1": {
-      "path": "/api/monitor",
-      "schedule": "0 20 * * *",
-      "requestMethod": "GET",
-      "timezone": "Europe/Moscow"
-    },
-    "moviex-evening-batch-2": {
-      "path": "/api/monitor",
-      "schedule": "15 20 * * *",
-      "requestMethod": "GET",
-      "timezone": "Europe/Moscow"
+      "schedule": "0 18 * * *",
+      "timezone": "Europe/Moscow",
+      "requestMethod": "GET"
     }
   }
 }
