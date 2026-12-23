@@ -55,8 +55,8 @@ let lastError=null;
 for(const host of hosts){for(const makePath of paths){try{
 const r=await fetch(host+makePath(q),{headers:{"user-agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36","accept":"text/html,application/xhtml+xml","accept-language":"ru-RU,ru;q=0.9"},signal:AbortSignal.timeout(5000)});
 if(!r.ok)throw Error("Rutor HTTP "+r.status);
-const html=await r.text(),rows=html.match(/<tr[^>]*>[\\s\\S]*?<\\/tr>/gi)||[],out=[];
-for(const row of rows){const a=row.match(/<a[^>]+href=["'](\\/torrent\\/[^"']+)["'][^>]*>([\\s\\S]*?)<\\/a>/i);if(!a)continue;
+const html=await r.text(),rows=html.match(/<tr[^>]*>[\s\S]*?<\/tr>/gi)||[],out=[];
+for(const row of rows){const a=row.match(/<a[^>]+href=["'](\/torrent\/[^"']+)["'][^>]*>([\s\S]*?)<\/a>/i);if(!a)continue;
 const title=clean(decodeHtml(a[2].replace(/<[^>]*>/g," "))),description=clean(decodeHtml(row.replace(/<[^>]*>/g," ")));
 if(!title||!matches(q,title+" "+description))continue;
 out.push({title,url:host+a[1],hostname:new URL(host).hostname,description});
@@ -81,15 +81,15 @@ const take=i=>tasks[i].status==="fulfilled"?tasks[i].value:null;
 ["RUTUBE","VK","WEB","IMAGES","TORRENT"].forEach((name,i)=>{if(tasks[i].status==="rejected")console.error("MOVIEX source failed",name,tasks[i].reason?.message||"unknown");});
 const r=take(0)||[],v=take(1)||[],w=take(2)||{results:[],news:[],context:null},j=[],raw=[...(w.results||[]),...(w.news||[])],bing=w.lowConfidence?[]:raw.filter(x=>matches(q,x.title+" "+x.description));
 const torrent=bestTorrent(bing,q)||bestTorrent(take(4)||[],q);
-const rutubeCandidate=r[0]||bing.find(x=>{try{const u=new URL(x.url),sec=duration(x.duration||((String(x.title||"")+" "+String(x.description||"")).match(/\\b\\d{1,2}:\\d{2}:\\d{2}\\b/)||[])[0]);return u.hostname==="rutube.ru"&&/^\\/video\\/[\\w-]+\\/?$/i.test(u.pathname)&&yearMatches(q,x.title,x.description)&&hasRussianAudio(x.title,x.description)&&sec>=3600&&fullLength(x.title||"",x.description||"",sec);}catch(_){return false;}});
+const rutubeCandidate=r[0]||bing.find(x=>{try{const u=new URL(x.url),sec=duration(x.duration||((String(x.title||"")+" "+String(x.description||"")).match(/\b\d{1,2}:\d{2}:\d{2}\b/)||[])[0]);return u.hostname==="rutube.ru"&&/^\/video\/[\w-]+\/?$/i.test(u.pathname)&&yearMatches(q,x.title,x.description)&&hasRussianAudio(x.title,x.description)&&sec>=3600&&fullLength(x.title||"",x.description||"",sec);}catch(_){return false;}});
 const rAll=r.length?r:(rutubeCandidate?[rutubeCandidate]:[]);
 const sources={
 vk:v[0]||null,
-rutube:rutubeCandidate?{title:clean(rutubeCandidate.title),url:rutubeCandidate.url,description:clean(rutubeCandidate.description),duration:rutubeCandidate.duration||duration((clean(rutubeCandidate.title+" "+rutubeCandidate.description).match(/\\b\\d{1,2}:\\d{2}:\\d{2}\\b/)||[])[0])||0,russian:!!rutubeCandidate.russian||hasRussianAudio(rutubeCandidate.title,rutubeCandidate.description),quality:rutubeCandidate.quality||(clean(rutubeCandidate.title+" "+rutubeCandidate.description).match(/\\b(2160p|4k|uhd|1080p|720p|480p)\\b/i)||[])[0]||""}:null,
-torrent:torrent?{title:clean(torrent.title),url:torrent.url,description:clean(torrent.description),quality:(clean(torrent.title+" "+torrent.description).match(/\\b(2160p|4k|uhd|1080p|720p)\\b/i)||[])[0]||"",russianClaimed:/русск(ая|ий|ое) (озвучк|дубляж|дорожк)|дублированн(ый|ая)|russian (dub|audio)|rus\\b/i.test(clean(torrent.title+" "+torrent.description))}:null
+rutube:rutubeCandidate?{title:clean(rutubeCandidate.title),url:rutubeCandidate.url,description:clean(rutubeCandidate.description),duration:rutubeCandidate.duration||duration((clean(rutubeCandidate.title+" "+rutubeCandidate.description).match(/\b\d{1,2}:\d{2}:\d{2}\b/)||[])[0])||0,russian:!!rutubeCandidate.russian||hasRussianAudio(rutubeCandidate.title,rutubeCandidate.description),quality:rutubeCandidate.quality||(clean(rutubeCandidate.title+" "+rutubeCandidate.description).match(/\b(2160p|4k|uhd|1080p|720p|480p)\b/i)||[])[0]||""}:null,
+torrent:torrent?{title:clean(torrent.title),url:torrent.url,description:clean(torrent.description),quality:(clean(torrent.title+" "+torrent.description).match(/\b(2160p|4k|uhd|1080p|720p)\b/i)||[])[0]||"",russianClaimed:/русск(ая|ий|ое) (озвучк|дубляж|дорожк)|дублированн(ый|ая)|russian (dub|audio)|rus\b/i.test(clean(torrent.title+" "+torrent.description))}:null
 };
 const releaseDates=extractReleaseDates(bing),im=options.monitor?[]:take(3)||[],posterRaw=w.context?.image||null,poster=typeof posterRaw==="string"?posterRaw:posterRaw?.url||im[0]?.image_url||null,title=w.context?.title||q;
-const year=(()=>{const counts={},text=[q,...bing.map(x=>x.title+" "+x.description),...v.map(x=>x.title)].join(" ");for(const y of text.match(/(?:19|20)\\d{2}/g)||[])counts[y]=(counts[y]||0)+1;return Object.keys(counts).sort((a,b)=>counts[b]-counts[a]||Number(b)-Number(a))[0]||null;})();
+const year=(()=>{const counts={},text=[q,...bing.map(x=>x.title+" "+x.description),...v.map(x=>x.title)].join(" ");for(const y of text.match(/(?:19|20)\d{2}/g)||[])counts[y]=(counts[y]||0)+1;return Object.keys(counts).sort((a,b)=>counts[b]-counts[a]||Number(b)-Number(a))[0]||null;})();
 const news=(w.lowConfidence?[]:(w.news||[]).filter(x=>matches(q,x.title+" "+x.description))).slice(0,5).map(x=>({title:clean(x.title),url:x.url,source:x.source||x.age||"",description:clean(x.description)})),sites=[...new Set(bing.map(x=>x.hostname).filter(Boolean))].slice(0,12);
 let summary=evidenceSummary(q,year,{...w,results:bing,news},j,rAll,v),summaryMode="evidence";
 if(!options.monitor&&process.env.GROQ_API_KEY){try{summary=await aiSummary(q,year,summary,sources,news,bing);summaryMode="ai";}catch(e){console.error("MOVIEX AI summary unavailable",e.message);}}
