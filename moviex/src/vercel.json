@@ -1,0 +1,14 @@
+{
+  "schedules": {
+    "moviex-morning": {
+      "path": "/api/monitor",
+      "schedule": "0 8 * * *",
+      "requestMethod": "GET"
+    },
+    "moviex-evening": {
+      "path": "/api/monitor",
+      "schedule": "0 20 * * *",
+      "requestMethod": "GET"
+    }
+  }
+}
