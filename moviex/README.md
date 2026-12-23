@@ -1,18 +1,20 @@
 # MOVIEX source archive
 
-This directory is an isolated source archive for MOVIEX. It is stored inside the existing NAYTIX repository and does not change the NAYTIX application.
+This is the permanent MOVIEX source backup, kept in its own folder inside the existing NAYTIX repository. NAYTIX application files are not modified.
 
-## Layout
-- `src/`: recovered MOVIEX source snapshot.
-- `src/api/search.js`: current production RUTUBE search endpoint.
-- `src/api/telegram/webhook.js`: current production Telegram webhook and favorites handling.
-- `src/api/setup.js`: complete setup endpoint recovered from the earlier Vercel deployment and the user's pasted source.
-- `src/package.json`: dependencies for the recovered source.
-- `legacy/`: files from an earlier deployment, kept separately and not mixed into the current snapshot.
-- `RECOVERY-MANIFEST.json`: source provenance, sizes, and SHA-256 checksums.
+## Files
+- `MOVIEX-source-bundle.zip.b64`: complete ZIP archive encoded as Base64. It contains the full recovered current source snapshot, including `search.js`, `webhook.js`, `setup.js`, `package.json`, README and recovery manifest.
+- `src/package.json` and `src/api/setup.js`: convenient loose copies of two small files.
+- `RECOVERY-MANIFEST.json`: file sizes, SHA-256 checksums and source provenance.
+
+## Restore the full source archive
+Download `MOVIEX-source-bundle.zip.b64`, then decode it to a ZIP file:
+```sh
+base64 -d MOVIEX-source-bundle.zip.b64 > MOVIEX-source.zip
+unzip MOVIEX-source.zip
+```
 
 ## Important
-- Secrets and API tokens are intentionally excluded. They belong in Vercel Environment Variables.
-- The recovered current search endpoint is RUTUBE-only. Do not assume VK or Crawlora integration is present in this snapshot.
-- The legacy files are retained for reference and should not be copied over the current files without checking their deployment history.
-- This archive is a source-of-truth backup, not a deployment. Production was not changed while creating it.
+- Secrets and API tokens are intentionally excluded. They remain in Vercel Environment Variables.
+- The recovered search endpoint is RUTUBE-only. VK and Crawlora integration are not present in this recovered snapshot.
+- This is a source backup, not a deployment. Production was not changed while creating it.
