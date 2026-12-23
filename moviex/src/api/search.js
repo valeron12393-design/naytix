@@ -19,8 +19,6 @@ else{const blocks=html.match(/<li[^>]*class=["'][^"']*b_algo[^"']*["'][^>]*>[\s\
 if(!results.length)throw Error(engine+" returned no parseable results");return{results,engine};}
 async function web(q,monitor){const found=await independentSearch(q+" film movie release date digital release streaming");const results=found.results;const news=monitor?[]:results.filter(x=>/news|deadline|variety|hollywoodreporter|indiewire|screenrant/i.test(x.hostname||"")&&/release|premiere|date|digital|streaming|вышел|премьера|релиз/i.test(x.title+" "+x.description));return{results,news,context:null,lowConfidence:false,engine:found.engine};}
 
-async function justwatch(q){const x=await crawl("/justwatch/search",{query:q,country:"RU",language:"ru",limit:8});const d=x.data||x;return Array.isArray(d.results)?d.results:[];}
-async function tmdb(q){const x=await crawl("/tmdb/search",{query:q,limit:20});const d=x.data||x;return Array.isArray(d.results)?d.results:[];}
 async function images(q){return [];}
 async function siteSearch(q,suffix){const found=await independentSearch(q+" "+suffix);return found.results;}
 function bestTorrent(results,q){const candidates=results.filter(x=>{const host=String(x.hostname||"").toLowerCase(),text=clean(x.title+" "+x.description);return /torrent|rutor|rutracker|nnmclub|kinozal|rustorka|tapochek|toloka/i.test(host)&&matches(q,text)&&fullLength(x.title||"",x.description||"",0)&&!/(camrip|telesync|telecine|workprint|экранк)/i.test(text)&&!/(magnet:|\.torrent\b)/i.test(x.url||"");});candidates.sort((a,b)=>scoreTorrent(b)-scoreTorrent(a));return candidates[0]||null;}
