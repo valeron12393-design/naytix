@@ -1,7 +1,7 @@
 const RUTUBE = "https://rutube.ru/api/search/video/";
 function clean(value){return String(value||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();}
 function durationSeconds(value){if(typeof value==="number")return value;if(typeof value!=="string")return 0;const p=value.split(":").map(Number);if(!p.every(Number.isFinite))return 0;return p.reduce((t,n)=>t*60+n,0);}
-function isTrailer(item){const t=(clean(item.title)+" "+clean(item.description)).toLowerCase();return /трейлер|тизер|фрагменЂ|отрывок|клип|анонс|промо|behind the scenes|official trailer|teaser|clip\b|minecraft|gameplay|геймплей|пароди|реакци|обзор|рецензи|fan.?film|фан.?фильм/.test(t);}
+function isTrailer(item){const t=(clean(item.title)+" "+clean(item.description)).toLowerCase();return /трейлер|тизер|фрагмент|отрывок|клип|анонс|промо|behind the scenes|official trailer|teaser|clip\b|minecraft|gameplay|геймплей|пароди|реакци|обзор|рецензи|fan.?film|фан.?фильм/.test(t);}
 function claimsRussianAudio(item){const t=(clean(item.title)+" "+clean(item.description)).toLowerCase();return /руссск(ая|ий|ое) (озвучк|дубляж|дорожк)|дублированн(ый|ая)|профессиональн(ая|ый) (озвучк|дубляж)/i.test(t);}
 function relevant(query,title){
  const q=clean(query).toLocaleLowerCase("ru").replace(/ё/g,"е").split(/[^\p{L}\p{N}]+/u).filter(x=>x.length>2);
@@ -25,5 +25,5 @@ module.exports=async(req,res)=>{
  if(req.method!=="GET")return res.status(405).json({ok:false,error:"Method not allowed"});
  const query=String(req.query.q||"").trim().slice(0,150);if(!query)return res.status(400).json({ok:false,error:"q is required"});
  try{return res.status(200).json({ok:true,source:"RUTUBE",query,checkedAt:new Date().toISOString(),candidates:await searchRutube(query),note:"Совпадения отобраны по названию и длительности. Русская аудиодорожка и фактическое качество не подтверждаются только описанием; кандидаты не считаются найденными."});}
- catch(error){consoe.error("MOVIEX RUTUBE search error",error.message);return res.status(502).json({ok:false,source:"RUTUBE",error:"Источник временно не ответил"});}
+ catch(error){console.error("MOVIEX RUTUBE search error",error.message);return res.status(502).json({ok:false,source:"RUTUBE",error:"Источник временно не ответил"});}
 };
