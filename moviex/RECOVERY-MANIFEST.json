@@ -1,32 +1,58 @@
 {
   "project": "MOVIEX",
-  "archiveStatus": "recovered-current-source-snapshot",
+  "archiveStatus": "original-recovery-bundle-preserved-active-source-tree-maintained",
   "createdAt": "2026-12-23",
   "repository": "valeron12393-design/naytix",
   "branch": "moviex-source-archive",
   "secretsExcluded": true,
-  "bundle": {
-    "file": "MOVIEX-source-bundle.zip.b64",
-    "format": "ZIP archive encoded as Base64 text",
-    "zipBytes": 8386,
-    "zipSha256": "0a667169f1e88564e885d8f084a8bfda1c83ca482b7ceabf8009c5a0390154dd"
+  "activeSource": {
+    "authoritative": true,
+    "lastCodeCommit": "73537a3ad137191bc8d7e203a4c29b02f37a23fd",
+    "files": [
+      "src/api/search.js",
+      "src/api/telegram/webhook.js",
+      "src/api/monitor.js",
+      "src/api/setup.js",
+      "src/api/health.js",
+      "src/vercel.json",
+      "src/package.json",
+      "src/extract.cjs"
+    ],
+    "notes": [
+      "Active loose files are the authoritative source for new deployments.",
+      "The search endpoint uses independent DuckDuckGo web discovery with Bing fallback, VK search, RUTUBE search, poster lookup and private cache.",
+      "Favorites are stored in the private Vercel Blob store.",
+      "Scheduled favorites monitoring is configured twice daily in Europe/Moscow time."
+    ]
   },
-  "currentSnapshot": {
-    "src/package.json": {"bytes": 92, "sha256": "0ea3453ffd10670f7f5d0c1f5df027bd9555f712288bda3cd5745f510a4fdd2b", "source": "uploaded moviex-source-backup.zip"},
-    "src/api/search.js": {"bytes": 3594, "sha256": "a633b1a841b5756c66cfab3451ad707c38ce29cea6bee9679aa99c42fb1a35b4", "source": "uploaded moviex-source-backup.zip"},
-    "src/api/telegram/webhook.js": {"bytes": 10320, "sha256": "e90c0c5ed0bcdb8cf1ecfb9cb0139128d728a20645624495fd63b5bf26a3b13e", "source": "uploaded moviex-source-backup.zip"},
-    "src/api/setup.js": {"bytes": 1592, "sha256": "ce2af427729e74b6fca986abd8473089a21f83756ffc8c03735f7b6b827bcb73", "source": "user-pasted complete setup.js recovered from earlier Vercel deployment"}
+  "originalRecoveryBundle": {
+    "file": "MOVIEX-source-bundle.zip.b64",
+    "format": "Original ZIP archive encoded as Base64 text",
+    "zipBytes": 8386,
+    "zipSha256": "0a667169f1e88564e885d8f084a8bfda1c83ca482b7ceabf8009c5a0390154dd",
+    "note": "Preserved unchanged as an initial recovery checkpoint; not the latest active source."
   },
   "legacySnapshot": {
-    "legacy/src/api/health.js": {"bytes": 336, "sha256": "229ce14840138f2ddb0d6311abd1c1eae819f64664db9cbf089df477b3d5ed9a", "source": "earlier Vercel deployment"},
-    "legacy/src/index.html": {"bytes": 1411, "sha256": "5fbe3f3068102840ef65870ff144a95791f2161f7a76fb79dae97d3f60825949", "source": "earlier Vercel deployment"},
-    "legacy/src/vercel.json": {"bytes": 48, "sha256": "9bc124fe251390c0dcdd7857f429733dcf73d9f2bb770a3eb408411bff28a5fd", "source": "earlier Vercel deployment"}
+    "legacy/src/api/health.js": {
+      "bytes": 336,
+      "sha256": "229ce14840138f2ddb0d6311abd1c1eae819f64664db9cbf089df477b3d5ed9a",
+      "source": "earlier Vercel deployment"
+    },
+    "legacy/src/index.html": {
+      "bytes": 1411,
+      "sha256": "5fbe3f3068102840ef65870ff144a95791f2161f7a76fb79dae97d3f60825949",
+      "source": "earlier Vercel deployment"
+    },
+    "legacy/src/vercel.json": {
+      "bytes": 48,
+      "sha256": "9bc124fe251390c0dcdd7857f429733dcf73d9f2bb770a3eb408411bff28a5fd",
+      "source": "earlier Vercel deployment"
+    }
   },
   "notes": [
-    "The bundle contains the complete recovered current source snapshot.",
-    "Earlier deployment files are preserved separately under legacy/ and are not mixed into the current source bundle.",
-    "The current recovered search endpoint queries RUTUBE only.",
-    "VK and Crawlora integration are not present in the recovered current snapshot.",
-    "Secrets are excluded and must remain in Vercel Environment Variables."
+    "Secrets are excluded and remain in Vercel Environment Variables.",
+    "NAYTIX main branch and other projects are not modified.",
+    "Production remains on the previous deployment until the new Preview is approved.",
+    "Do not overwrite active src/api files with the original recovery bundle unless intentionally rolling back."
   ]
 }
