@@ -20,24 +20,27 @@ async function rutube(q){const base=clean(q).replace(/\b(?:19|20)\d{2}\b/g," ").
 
 async function rutubeIndexedFallback(q,base,searchAliases){
 try{
-let indexed=await independentSearch(q+" site:rutube.ru/video");const hasRutube=(indexed.results||[]).some(hit=>{try{const u=new URL(hit.url);return u.hostname.replace(/^www\./,"")==="rutube.ru"&&u.pathname.startsWith("/video/");}catch(_){return false;}});if(!hasRutube&&searchAliases.length)indexed=await independentSearch(searchAliases[0]+" "+requestedYear(q)+" site:rutube.ru/video");
-const hits=(indexed.results||[]).filter(hit=>{
-try{const u=new URL(hit.url);return u.hostname.replace(/^www\./,"")==="rutube.ru"&&/^\/video\/[\w-]+\/?$/i.test(u.pathname);}catch(_){return false;}
-}).slice(0,8);
+const searchTerms=[q+" site:rutube.ru/video",base+" "+requestedYear(q)+" site:rutube.ru/video",...searchAliases.map(x=>x+" "+requestedYear(q)+" site:rutube.ru/video")];
+const found=await Promise.allSettled([...new Set(searchTerms)].slice(0,4).map(independentSearch));
+const hits=[],seen=new Set();
+for(const result of found){if(result.status!=="fulfilled")continue;for(const hit of result.value.results||[]){try{const u=new URL(hit.url);const id=(u.pathname.match(/^\/video\/([\w-]+)\/?$/i)||[])[1];if(u.hostname.replace(/^www\./,"")!=="rutube.ru"||!id||seen.has(id))continue;seen.add(id);hits.push({...hit,id});}catch(_){}}}
 const out=[];
-for(const hit of hits){
-const id=(hit.url.match(/\/video\/([\w-]+)/i)||[])[1];
-if(!id)continue;
-let detail={};
-try{detail=await json("https://rutube.ru/api/video/"+encodeURIComponent(id)+"/",{"user-agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36","accept":"application/json, text/plain, */*","referer":"https://rutube.ru/"});}catch(_){}
+for(const hit of hits.slice(0,12)){
+let detail={},html="";
+try{detail=await json("https://rutube.ru/api/video/"+encodeURIComponent(hit.id)+"/",{"user-agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36","accept":"application/json, text/plain, */*","referer":"https://rutube.ru/"});}catch(_){}
+try{const response=await fetch("https://rutube.ru/video/"+hit.id+"/",{"headers":{"user-agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36","accept":"text/html,application/xhtml+xml","referer":"https://rutube.ru/"},"signal":AbortSignal.timeout(10000)});if(response.ok)html=await response.text();}catch(_){}
 const video=detail.video&&typeof detail.video==="object"?detail.video:detail.data&&typeof detail.data==="object"?(detail.data.video||detail.data):detail;
-const title=clean(video.title||video.name||hit.title);
-const description=clean(video.description||video.short_description||hit.description);
-const timeMatch=(title+" "+description).match(/\b\d{1,2}:\d{2}:\d{2}\b/);
-const rawDuration=video.duration??video.video_duration??video.duration_text??(timeMatch?timeMatch[0]:0);
-const sec=duration(rawDuration);
-const item={title,url:"https://rutube.ru/video/"+id+"/",description,duration:sec,russian:hasRussianAudio(title,description),quality:(title+" "+description).match(/\b(2160p|4k|uhd|1080p|720p|480p)\b/i)?.[0]||""};
-if(sec>=3000&&!isTrailer(item)&&fullLength(title,description,sec)&&(matches(q,title+" "+description)||searchAliases.some(alias=>matches(alias,title+" "+description)))&&yearMatches(q,title,description))out.push(item);
+let title=clean(video.title||video.name||hit.title),description=clean(video.description||video.short_description||hit.description);
+let rawDuration=video.duration??video.video_duration??video.duration_text??video.video?.duration;
+if(html){
+const scripts=html.match(/<script[^>]+type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi)||[];
+for(const script of scripts){try{const data=JSON.parse(script.replace(/^<[\s\S]*?>|<\/script>$/gi,""));const queue=Array.isArray(data)?data:[data];for(const item of queue){if(!item||typeof item!=="object")continue;title=clean(item.name||item.headline||title);description=clean(item.description||description);if(!rawDuration&&item.duration)rawDuration=item.duration;}}catch(_){}}
+if(!rawDuration){const meta=html.match(/(?:itemprop|property)=["'](?:duration|video:duration)["'][^>]*content=["']([^"']+)["']/i)||html.match(/content=["']([^"']+)["'][^>]*(?:itemprop|property)=["'](?:duration|video:duration)["']/i);if(meta)rawDuration=meta[1];}
+}
+const timeMatch=(title+" "+description+" "+hit.title+" "+hit.description).match(/\b\d{1,2}:\d{2}:\d{2}\b/);
+const sec=duration(rawDuration??(timeMatch?timeMatch[0]:0));
+const item={title,url:"https://rutube.ru/video/"+hit.id+"/",description,duration:sec,russian:hasRussianAudio(title,description),quality:(title+" "+description).match(/\b(2160p|4k|uhd|1080p|720p|480p)\b/i)?.[0]||""};
+if(sec>=3000&&!isTrailer(item)&&fullLength(title,description,sec)&&(matches(q,title+" "+description)||searchAliases.some(alias=>matches(alias,title+" "+description))||matches(q,hit.title+" "+hit.description))&&yearMatches(q,title+" "+hit.title,description+" "+hit.description))out.push(item);
 }
 return out;
 }catch(e){console.error("MOVIEX RUTUBE indexed fallback failed",e.message);return[];}
@@ -101,7 +104,7 @@ const RU_MONTHS={"января":"01","февраля":"02","марта":"03","а
 function evidenceSummary(q,year,w,j,r,v){const all=[...(w.results||[]),...(w.news||[])],text=all.map(x=>clean(x.title+" "+x.description)).join(" ").toLowerCase(),release=/digital release|digital premiere|цифров.{0,12}(релиз|прем)|онлайн-?релиз|vod|в цифре/.test(text),cinema=/в кинотеатрах|theatrical release|премьера в кино|кинотеатральн/.test(text),dubbing=/русск(ая|ий|ое) озвучк|русск(ий|ая) дубляж|russian dub|russian audio/.test(text),justOffers=j.some(x=>Array.isArray(x.offers)&&x.offers.length>0);const lines=["Поиск по открытым веб-источникам: "+all.length+" публикаций"+(year?" · год в каталоге: "+year:"")+"."];if(cinema)lines.push("Есть публикации о кинотеатральном выпуске.");if(release)lines.push("Найдены упоминания цифрового релиза, дату нужно сверять с первоисточником.");if(justOffers)lines.push("JustWatch вернул карточку доступности, состав предложений требует проверки.");if(r.length||v.length)lines.push("Кандидаты на полноформатные публикации: RUTUBE "+r.length+", VK "+v.length+".");if(dubbing)lines.push("В найденных описаниях заявлена русская озвучка, сама дорожка не подтверждена.");if((!year||Number(year)>=new Date().getFullYear()-1)&&!cinema&&!release)lines.push("Подтверждённая дата цифрового релиза в доступных результатах не установлена.");return lines.join("\n");}
 async function aiSummary(query,year,base,sources,news,webMatches){const key=process.env.GROQ_API_KEY;if(!key)return null;const evidence={query,year,baseline:base,plotDescriptions:[sources?.vk?.description,sources?.rutube?.description].filter(Boolean).slice(0,2),sources,news:(news||[]).slice(0,5),web:(webMatches||[]).slice(0,8).map(x=>({title:x.title,domain:x.hostname,description:x.description,url:x.url}))};const r=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"authorization":"Bearer "+key,"content-type":"application/json"},body:JSON.stringify({model:"openai/gpt-oss-20b",include_reasoning:false,temperature:0.2,max_tokens:900,messages:[{role:"system",content:"Ты киноаналитик MOVIEX. Первым предложением дай короткий сюжет фильма, опираясь на plotDescriptions и не пересказывая технические данные источников. Затем дай краткую сводку найденных источников. Верни 2-3 коротких предложения на русском, без заголовка и Markdown, не более 420 знаков. Каждое предложение закончи точкой. Используй только переданные факты. Для фильмов, вышедших раньше предыдущего календарного года, не упоминай даты премьер и не пиши, что они не подтверждены. Для фильмов текущего и предыдущего календарного года, а также будущих релизов, укажи отдельно дату премьеры в России и дату мировой премьеры, только если каждая дата подтверждена источниками; если дата не подтверждена, просто опусти её без фразы об отсутствии данных. Укажи дату цифрового релиза только если она важна и подтверждена; наличие полноценной версии, русской аудиодорожки и качество. Не путай субтитры с озвучкой. Ролики реакции, обзоры, трейлеры и пересказы не считай полной версией. Описание или ссылка не доказывают содержимое видео. Никогда не утверждай, что аудиодорожка присутствует ИЛИ отсутствует, если ты не проверял сам файл. Если дорожка не указана в источнике, пиши только «аудиодорожка не указана, наличие не проверено». Если она указана только в карточке раздачи, обязательно напиши: «в описании раздачи заявлена русская дорожка, не проверена». Если качество только в названии или описании, напиши «заявлено 1080p, не проверено». Неподтверждённое прямо обозначай. Ничего не выдумывай."},{role:"user",content:JSON.stringify(evidence)}]}) ,signal:AbortSignal.timeout(18000)});if(!r.ok)throw new Error("Groq HTTP "+r.status);const d=await r.json();const text=d.choices?.[0]?.message?.content;if(typeof text!=="string"||!text.trim())throw new Error("Groq returned empty summary");return text.trim().slice(0,1800);}
 async function searchMovie(query,options={}){
-const q=clean(query).slice(0,150),cacheKey=crypto.createHash("sha256").update((options.monitor?"v66-monitor:":options.noVK?"v66-novk:":(process.env.GROQ_API_KEY?"v66-ai:":"v66-evidence:"))+q.toLocaleLowerCase("ru")).digest("hex"),cachePath="search-cache/"+cacheKey+".json";
+const q=clean(query).slice(0,150),cacheKey=crypto.createHash("sha256").update((options.monitor?"v67-monitor:":options.noVK?"v67-novk:":(process.env.GROQ_API_KEY?"v67-ai:":"v67-evidence:"))+q.toLocaleLowerCase("ru")).digest("hex"),cachePath="search-cache/"+cacheKey+".json";
 try{const cached=await get(cachePath,{access:"private",useCache:false});if(cached?.statusCode===200&&cached.stream){const saved=JSON.parse(await new Response(cached.stream).text()),age=Date.now()-new Date(saved.checkedAt||0).getTime();if(age<(options.monitor?10*60*60*1000:6*60*60*1000))return{...saved,cached:true};}}catch(_){}
 const tasks=await Promise.allSettled([rutube(q),options.noVK?Promise.resolve({movies:[],trailer:null}):vk(q),web(q,options.monitor),options.monitor?Promise.resolve([]):images(q),rutorSearch(q)]);
 const take=i=>tasks[i].status==="fulfilled"?tasks[i].value:null;
