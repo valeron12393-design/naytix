@@ -73,9 +73,9 @@ const attempts=[
 ["Jina",async()=>{const u=new URL("https://s.jina.ai/");u.searchParams.set("q",query);const r=await fetch(u.toString(),{headers:{"user-agent":"MOVIEX/1.0","accept":"text/plain,application/json"},signal:AbortSignal.timeout(12000)});const t=await r.text();if(!r.ok||!/(rutube\.ru|https?:\/\/)/i.test(t))throw Error("Jina blocked");return t;}],
 ["Google",async()=>{const u=new URL("https://www.google.com/search");u.searchParams.set("q",query);u.searchParams.set("num","20");u.searchParams.set("filter","0");const r=await fetch(u.toString(),{headers,signal:AbortSignal.timeout(9000)});const t=await r.text();if(!r.ok||!/<html|<a\b/i.test(t))throw Error("Google blocked");return t;}]
 ];
-const rutubeTarget=/site:rutube\\.ru\\/video/i.test(query);
+const rutubeTarget=/site:rutube\.ru\/video/i.test(query);
 const orderedAttempts=rutubeTarget?[attempts[4],attempts[3],attempts[1],attempts[0],attempts[2],attempts[5]]:attempts;
-for(const [name,run] of orderedAttempts){try{const candidate=await run();if(rutubeTarget&&!/rutube\\.ru\\/video/i.test(candidate))throw Error(name+" returned no direct RUTUBE video URL");html=candidate;engine=name;break;}catch(e){lastError=e;}}
+for(const [name,run] of orderedAttempts){try{const candidate=await run();if(rutubeTarget&&!/rutube\.ru\/video/i.test(candidate))throw Error(name+" returned no direct RUTUBE video URL");html=candidate;engine=name;break;}catch(e){lastError=e;}}
 if(!html)throw lastError||Error("Independent search unavailable");
 const results=[];
 const push=(href,title,description="")=>{href=unwrapSearchUrl(href);title=clean(decodeHtml(String(title||"").replace(/<[^>]*>/g," ")));description=clean(decodeHtml(String(description||"").replace(/<[^>]*>/g," ")));let hostname="";try{const u=new URL(href);hostname=u.hostname.replace(/^www\./,"");if(!/^https?:$/.test(u.protocol))return;}catch(_){return;}if(href&&title&&!results.some(x=>x.url===href))results.push({title,url:href,hostname,description});};
