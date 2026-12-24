@@ -20,12 +20,19 @@ async function rutube(q){const base=clean(q).replace(/\b(?:19|20)\d{2}\b/g," ").
 
 async function rutubeIndexedFallback(q,base,searchAliases){
 try{
-const searchTerms=[q+" site:rutube.ru/video",base+" "+requestedYear(q)+" site:rutube.ru/video",...searchAliases.map(x=>x+" "+requestedYear(q)+" site:rutube.ru/video")];
-const found=await Promise.allSettled([...new Set(searchTerms)].slice(0,4).map(independentSearch));
+const searchTerms=[q,base+" "+requestedYear(q),...searchAliases.map(x=>x+" "+requestedYear(q))];
 const hits=[],seen=new Set();
-for(const result of found){if(result.status!=="fulfilled")continue;for(const hit of result.value.results||[]){try{const u=new URL(hit.url);const id=(u.pathname.match(/^\/video\/([\w-]+)\/?$/i)||[])[1];if(u.hostname.replace(/^www\./,"")!=="rutube.ru"||!id||seen.has(id))continue;seen.add(id);hits.push({...hit,id});}catch(_){}}}
+for(const term of [...new Set(searchTerms)].slice(0,4)){
+try{
+const u=new URL("https://rutube.ru/search/");u.searchParams.set("query",term);
+const response=await fetch(u.toString(),{"headers":{"user-agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36","accept":"text/html,application/xhtml+xml","accept-language":"ru-RU,ru;q=0.9","referer":"https://rutube.ru/"},"signal":AbortSignal.timeout(10000)});
+if(response.ok){const html=await response.text();for(const m of html.matchAll(/(?:href|url)["']?\s*[:=]\s*["'](?:https?:\/\/rutube\.ru)?(\/video\/[\w-]+\/?)/gi)){const id=(m[1].match(/^\/video\/([\w-]+)/i)||[])[1];if(id&&!seen.has(id)){seen.add(id);hits.push({id,title:"",description:"",url:"https://rutube.ru/video/"+id+"/"});}}for(const m of html.matchAll(/href=["'](?:https?:\/\/rutube\.ru)?(\/video\/([\w-]+)\/?)[^"']*["']/gi)){const id=m[2];if(id&&!seen.has(id)){seen.add(id);hits.push({id,title:"",description:"",url:"https://rutube.ru/video/"+id+"/"});}}}
+}catch(e){console.error("MOVIEX RUTUBE native search failed",e.message);}
+}
+const indexed=await Promise.allSettled([...new Set(searchTerms.map(x=>x+" site:rutube.ru/video"))].slice(0,4).map(independentSearch));
+for(const result of indexed){if(result.status!=="fulfilled")continue;for(const hit of result.value.results||[]){try{const u=new URL(hit.url);const id=(u.pathname.match(/^\/video\/([\w-]+)\/?$/i)||[])[1];if(u.hostname.replace(/^www\./,"")==="rutube.ru"&&id&&!seen.has(id)){seen.add(id);hits.push({...hit,id});}}catch(_){}}}
 const out=[];
-for(const hit of hits.slice(0,12)){
+for(const hit of hits.slice(0,16)){
 let detail={},html="";
 try{detail=await json("https://rutube.ru/api/video/"+encodeURIComponent(hit.id)+"/",{"user-agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36","accept":"application/json, text/plain, */*","referer":"https://rutube.ru/"});}catch(_){}
 try{const response=await fetch("https://rutube.ru/video/"+hit.id+"/",{"headers":{"user-agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36","accept":"text/html,application/xhtml+xml","referer":"https://rutube.ru/"},"signal":AbortSignal.timeout(10000)});if(response.ok)html=await response.text();}catch(_){}
@@ -33,14 +40,17 @@ const video=detail.video&&typeof detail.video==="object"?detail.video:detail.dat
 let title=clean(video.title||video.name||hit.title),description=clean(video.description||video.short_description||hit.description);
 let rawDuration=video.duration??video.video_duration??video.duration_text??video.video?.duration;
 if(html){
+const metaValue=(key)=>{const re=new RegExp("<meta[^>]+(?:property|name|itemprop)=['\"]"+key+"['\"][^>]+content=['\"]([^'\"]+)['\"]","i");const m=html.match(re);return m?decodeHtml(m[1]):"";};
 const scripts=html.match(/<script[^>]+type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi)||[];
 for(const script of scripts){try{const data=JSON.parse(script.replace(/^<[\s\S]*?>|<\/script>$/gi,""));const queue=Array.isArray(data)?data:[data];for(const item of queue){if(!item||typeof item!=="object")continue;title=clean(item.name||item.headline||title);description=clean(item.description||description);if(!rawDuration&&item.duration)rawDuration=item.duration;}}catch(_){}}
-if(!rawDuration){const meta=html.match(/(?:itemprop|property)=["'](?:duration|video:duration)["'][^>]*content=["']([^"']+)["']/i)||html.match(/content=["']([^"']+)["'][^>]*(?:itemprop|property)=["'](?:duration|video:duration)["']/i);if(meta)rawDuration=meta[1];}
+title=title||clean(metaValue("og:title")||metaValue("twitter:title"));
+description=description||clean(metaValue("og:description")||metaValue("description"));
+if(!rawDuration)rawDuration=metaValue("duration")||metaValue("video:duration");
 }
 const timeMatch=(title+" "+description+" "+hit.title+" "+hit.description).match(/\b\d{1,2}:\d{2}:\d{2}\b/);
 const sec=duration(rawDuration??(timeMatch?timeMatch[0]:0));
 const item={title,url:"https://rutube.ru/video/"+hit.id+"/",description,duration:sec,russian:hasRussianAudio(title,description),quality:(title+" "+description).match(/\b(2160p|4k|uhd|1080p|720p|480p)\b/i)?.[0]||""};
-if(sec>=3000&&!isTrailer(item)&&fullLength(title,description,sec)&&(matches(q,title+" "+description)||searchAliases.some(alias=>matches(alias,title+" "+description))||matches(q,hit.title+" "+hit.description))&&yearMatches(q,title+" "+hit.title,description+" "+hit.description))out.push(item);
+if(sec>=3000&&!isTrailer(item)&&fullLength(title,description,sec)&&(matches(q,title+" "+description)||searchAliases.some(alias=>matches(alias,title+" "+description)))&&yearMatches(q,title,description))out.push(item);
 }
 return out;
 }catch(e){console.error("MOVIEX RUTUBE indexed fallback failed",e.message);return[];}
