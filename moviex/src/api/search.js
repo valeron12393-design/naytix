@@ -119,8 +119,14 @@ try{const cached=await get(cachePath,{access:"private",useCache:false});if(cache
 const tasks=await Promise.allSettled([rutube(q),options.noVK?Promise.resolve({movies:[],trailer:null}):vk(q),web(q,options.monitor),options.monitor?Promise.resolve([]):images(q),rutorSearch(q)]);
 const take=i=>tasks[i].status==="fulfilled"?tasks[i].value:null;
 ["RUTUBE","VK","WEB","IMAGES","TORRENT"].forEach((name,i)=>{if(tasks[i].status==="rejected")console.error("MOVIEX source failed",name,tasks[i].reason?.message||"unknown");});
-const r=take(0)?.movies||[],v=take(1)?.movies||[],trailer=selectTrailer([take(0)?.trailer,take(1)?.trailer]),w=take(2)||{results:[],news:[],context:null},j=[],raw=[...(w.results||[]),...(w.news||[])],bing=w.lowConfidence?[]:raw.filter(x=>matches(q,x.title+" "+x.description)&&(!options.noVK||!/(^|\.)vkvideo\.ru$|(^|\.)vk\.com$/i.test(String(x.hostname||""))));
+let r=take(0)?.movies||[];const v=take(1)?.movies||[];let rutubeRetryTrailer=null;
+const w=take(2)||{results:[],news:[],context:null},j=[],raw=[...(w.results||[]),...(w.news||[])],bing=w.lowConfidence?[]:raw.filter(x=>matches(q,x.title+" "+x.description)&&(!options.noVK||!/(^|\.)vkvideo\.ru$|(^|\.)vk\.com$/i.test(String(x.hostname||""))));
 const torrent=bestTorrent(bing,q)||bestTorrent(take(4)||[],q);
+if(!r.length){
+const alternate=[...new Set([...alternateTitles(torrent?.title||""),...alternateTitles(v[0]?.title||"")])];
+for(const alias of alternate.slice(0,3)){try{const retry=await rutube(alias+(requestedYear(q)?" "+requestedYear(q):""));if(retry.movies?.length){r=retry.movies;rutubeRetryTrailer=retry.trailer||null;console.log("MOVIEX RUTUBE retry matched alternate title",alias);break;}}catch(e){console.error("MOVIEX RUTUBE alternate-title retry failed",e.message);}}
+}
+const trailer=selectTrailer([take(0)?.trailer,take(1)?.trailer,rutubeRetryTrailer]);
 const rutubeCandidate=r[0]||null;
 const rAll=r.length?r:(rutubeCandidate?[rutubeCandidate]:[]);
 const sources={
