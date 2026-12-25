@@ -122,7 +122,7 @@ const attempts=[
 
 ];
 const rutubeTarget=/site:rutube\.ru\/video/i.test(query);
-const orderedAttempts=rutubeTarget?[attempts[4],attempts[3],attempts[2],attempts[1]]:attempts;
+const orderedAttempts=rutubeTarget?[attempts[0],attempts[4],attempts[3],attempts[2],attempts[1],attempts[5]]:attempts;
 if(rutubeTarget){
 const responses=await Promise.allSettled(orderedAttempts.map(async([name,run])=>({name,html:await run()})));
 const found=new Set();
