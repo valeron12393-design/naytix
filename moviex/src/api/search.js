@@ -73,7 +73,7 @@ async function rutubeIndexedFallback(q,base,searchAliases){
 try{
 const searchTerms=[q,...searchAliases.flatMap(x=>[x,x+" "+requestedYear(q),x+" full movie"]),base,base+" "+requestedYear(q),base+" фильм",base+" полный фильм"];
 const hits=[],seen=new Set();
-const nativeTerms=[];const indexTerms=[...new Set([q,base,...searchAliases])].filter(Boolean).slice(0,1);const indexQueries=[...new Set(indexTerms.map(x=>x+" site:rutube.ru/video"))];const indexed=await Promise.allSettled(indexQueries.map(independentSearch));
+const nativeTerms=[];const indexTerms=[...new Set([q+" Фильмач",base+" "+requestedYear(q)+" Фильмач",q,base,...searchAliases])].filter(Boolean).slice(0,4);const indexQueries=[...new Set(indexTerms.map(x=>x+" site:rutube.ru/video"))];const indexed=await Promise.allSettled(indexQueries.map(independentSearch));
 
 for(const result of indexed){if(result.status!=="fulfilled")continue;for(const hit of result.value.results||[]){try{const u=new URL(hit.url);const id=(u.pathname.match(/^\/video\/([\w-]+)\/?$/i)||[])[1];if(u.hostname.replace(/^www\./,"")==="rutube.ru"&&id){const existing=hits.find(x=>x.id===id);if(existing){existing.title=clean([existing.title,hit.title].filter(Boolean).join(" "));existing.description=clean([existing.description,hit.description].filter(Boolean).join(" "));existing.discovery="rutube-native+web-index";}else{seen.add(id);hits.push({...hit,id,discovery:"web-index"});}}}catch(_){}}}
 const out=[];
