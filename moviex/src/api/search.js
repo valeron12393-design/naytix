@@ -78,7 +78,7 @@ if(html){
 const metaValue=(key)=>{const re=new RegExp("<meta[^>]+(?:property|name|itemprop)=['\"]"+key+"['\"][^>]+content=['\"]([^'\"]+)['\"]","i");const m=html.match(re);return m?decodeHtml(m[1]):"";};
 const scripts=html.match(/<script[^>]+type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi)||[];
 for(const script of scripts){try{const data=JSON.parse(script.replace(/^<[\s\S]*?>|<\/script>$/gi,""));const queue=Array.isArray(data)?data:[data];for(const item of queue){if(!item||typeof item!=="object")continue;title=clean(item.name||item.headline||title);description=clean(item.description||description);if(!rawDuration&&item.duration)rawDuration=item.duration;}}catch(_){}}
-title=title||clean(metaValue("og:title")||metaValue("twitter:title"));
+const titleCandidates=[video.title,video.name,hit.title,metaValue("og:title"),metaValue("twitter:title")].map(clean).filter(x=>x&&!/^rutube indexed result$/i.test(x));title=titleCandidates.sort((a,b)=>matchScore(q,b)-matchScore(q,a)||Number(yearMatches(q,b,""))-Number(yearMatches(q,a,""))||b.length-a.length)[0]||title;
 description=clean([description,metaValue("og:description"),metaValue("description")].filter(Boolean).join(" "));
 if(!rawDuration)rawDuration=metaValue("duration")||metaValue("video:duration");if(!rawDuration){const dm=html.match(/(?:video_)?duration["']?\s*[:=]\s*["']?(PT[0-9HMS.]+|[0-9]{2,6})/i);if(dm)rawDuration=dm[1];}
 }
