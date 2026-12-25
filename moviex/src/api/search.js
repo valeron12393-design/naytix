@@ -24,6 +24,14 @@ for(const id of ids){const entity=detail.entities?.[id];if(!entity)continue;cons
 }catch(e){console.error("MOVIEX Wikidata alias lookup unavailable",e.message);}
 if(!values.length){
 try{
+const year=requestedYear(q),label=JSON.stringify(base),yearFilter=year?`FILTER(!BOUND(?date)||YEAR(?date)=${Number(year)})`:"",sparql=`SELECT DISTINCT ?enLabel WHERE { ?item wdt:P31/wdt:P279* wd:Q11424. { ?item rdfs:label ${label}@ru. } UNION { ?item skos:altLabel ${label}@ru. } OPTIONAL { ?item wdt:P577 ?date. } ${yearFilter} OPTIONAL { ?item rdfs:label ?enLabel. FILTER(LANG(?enLabel)="en") } } LIMIT 10`;
+const u=new URL("https://query.wikidata.org/sparql");u.searchParams.set("query",sparql);u.searchParams.set("format","json");
+const data=await json(u.toString(),{"user-agent":"MOVIEX/1.0 (film title lookup)","accept":"application/sparql-results+json"});
+for(const row of data.results?.bindings||[])if(row.enLabel?.value)values.push(row.enLabel.value);
+}catch(e){console.error("MOVIEX Wikidata SPARQL title lookup unavailable",e.message);}
+}
+if(!values.length){
+try{
 const search=await independentSearch(base+" "+requestedYear(q)+" original title film");
 for(const hit of search.results||[]){
 if(!matches(base,hit.title+" "+hit.description))continue;
