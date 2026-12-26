@@ -53,7 +53,7 @@ async function tmdbGenreCatalog(token){
 }
 module.exports=async(req,res)=>{
  if(req.method!=="GET")return res.status(405).json({ok:false});
- const today=dateInMoscow(),tomorrow=new Date(today+"T12:00:00Z");tomorrow.setUTCDate(tomorrow.getUTCDate()+1);const fromDate=tomorrow.toISOString().slice(0,10),windowEnd=new Date(today+"T12:00:00Z");windowEnd.setUTCDate(windowEnd.getUTCDate()+30);const toDate=windowEnd.toISOString().slice(0,10);
+ const today=dateInMoscow(),tomorrow=new Date(today+"T12:00:00Z");tomorrow.setUTCDate(tomorrow.getUTCDate()+1);const fromDate=tomorrow.toISOString().slice(0,10),windowEnd=new Date(today+"T12:00:00Z");windowEnd.setUTCDate(windowEnd.getUTCDate()+60);const toDate=windowEnd.toISOString().slice(0,10);
  const token=process.env.TMDB_API_READ_ACCESS_TOKEN;
  try{
   if(!token)throw new Error("TMDB token is not configured");
@@ -61,7 +61,7 @@ module.exports=async(req,res)=>{
    tmdb("/trending/movie/day?language=ru-RU",token),
    tmdb("/trending/movie/week?language=ru-RU",token),
    tmdb("/movie/popular?language=ru-RU&page=1&region=RU",token),
-   tmdb("/discover/movie?include_adult=false&include_video=false&language=ru-RU&page=1&sort_by=popularity.desc&vote_count.gte=1&primary_release_date.gte="+fromDate+"&primary_release_date.lte="+toDate,token),
+   tmdb("/discover/movie?include_adult=false&include_video=false&language=ru-RU&page=1&sort_by=popularity.desc&vote_count.gte=20&vote_average.gte=5.5&primary_release_date.gte="+fromDate+"&primary_release_date.lte="+toDate,token),
    tmdbGenreCatalog(token)
   ]);
   const ranked=new Map();
