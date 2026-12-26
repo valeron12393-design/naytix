@@ -48,15 +48,17 @@ async function enrichRussianPosters(movies,token){
   }catch(e){console.error("MOVIEX localized poster lookup failed",movie.tmdbId,e.message);return movie;}
  }));
 }
-async function tmdbGenreCatalog(token){
- const genreIds={"Фантастика":878,"Триллеры":53,"Комедии":35,"Драмы":18};
+async function tmdbGenreCatalog(token,today){
+ const genreIds={"Фантастика":878,"Триллеры":53,"Комедии":35,"Драмы":18,"Ужасы":27,"Боевики":28};
+ const cutoff=new Date(today+"T12:00:00Z");cutoff.setUTCMonth(cutoff.getUTCMonth()-18);
+ const fromDate=cutoff.toISOString().slice(0,10);
  const entries=await Promise.all(Object.entries(genreIds).map(async([name,id])=>{
   try{
-   const q=new URLSearchParams({include_adult:"false",include_video:"false",language:"ru-RU",page:"1",sort_by:"popularity.desc","vote_count.gte":"25","vote_average.gte":"5.5",with_genres:String(id)});
+   const q=new URLSearchParams({include_adult:"false",include_video:"false",language:"ru-RU",page:"1",sort_by:"popularity.desc","vote_count.gte":"10","vote_average.gte":"5.2",with_genres:String(id),"primary_release_date.gte":fromDate,"primary_release_date.lte":today});
    const data=await tmdb("/discover/movie?"+q.toString(),token);
-   const movies=(data.results||[]).filter(m=>m.poster_path).slice(0,4).map(m=>({...mapMovie(m),genre:name}));
-   return [name,movies.length?movies:GROUPS.genres[name]];
-  }catch(e){console.error("MOVIEX TMDB genre discovery failed",name,e.message);return [name,GROUPS.genres[name]];}
+   const movies=(data.results||[]).filter(m=>m.id&&m.poster_path&&m.release_date&&m.release_date<=today).sort((x,y)=>Number(y.popularity||0)-Number(x.popularity||0)).slice(0,8).map(m=>({...mapMovie(m),genre:name}));
+   return [name,movies];
+  }catch(e){console.error("MOVIEX TMDB genre discovery failed",name,e.message);return [name,[]];}
  }));
  return Object.fromEntries(entries);
 }
@@ -72,7 +74,7 @@ module.exports=async(req,res)=>{
    tmdb("/trending/movie/week?language=ru-RU",token),
    tmdb("/movie/popular?language=ru-RU&page=1&region=RU",token),
    tmdb("/discover/movie?include_adult=false&include_video=false&language=ru-RU&page=1&sort_by=popularity.desc&vote_count.gte=1&primary_release_date.gte="+fromDate+"&primary_release_date.lte="+toDate,token),
-   tmdbGenreCatalog(token),
+   tmdbGenreCatalog(token,today),
    Promise.all(candidateSearches)
   ]);
   const ranked=new Map();
@@ -94,7 +96,7 @@ module.exports=async(req,res)=>{
   console.error("MOVIEX TMDB catalogue fallback:",e.message);
   const all=[...GROUPS.featured,...GROUPS.upcoming,...Object.values(GROUPS.genres).flat()],titles=[...new Set(all.map(x=>x.page))],u=new URL("https://en.wikipedia.org/w/api.php");
   for(const [k,v] of Object.entries({action:"query",titles:titles.join("|"),redirects:"1",prop:"pageimages|extracts",piprop:"thumbnail",pithumbsize:"420",exintro:"1",explaintext:"1",exchars:"650",format:"json"}))u.searchParams.set(k,v);
-  try{const r=await fetch(u.toString(),{headers:{"user-agent":"MOVIEX/1.0 (film catalogue)",accept:"application/json"},signal:AbortSignal.timeout(10000)});const d=r.ok?await r.json():{},pages=Object.values(d.query?.pages||[]),byTitle=new Map(pages.map(p=>[String(p.title||"").toLowerCase(),p]));const lookup=entry=>{const p=byTitle.get(entry.page.toLowerCase()),image=p?.thumbnail?.source||"";return {...entry,image:/^https:\/\//i.test(entry.poster||"")?entry.poster:(/^https:\/\//i.test(image)?image:""),description:String(p?.extract||"").replace(/\s+/g," ").slice(0,320)};};res.setHeader("Cache-Control","public, s-maxage=900, stale-while-revalidate=3600");return res.status(200).json({ok:true,source:"editorial-fallback",tmdbAvailable:false,updatedAt:new Date().toISOString(),catalogDate:today,featured:GROUPS.featured.map(lookup),upcoming:GROUPS.upcoming.map(lookup),genres:Object.fromEntries(Object.entries(GROUPS.genres).map(([k,v])=>[k,v.map(lookup)]))});}catch(_){return res.status(502).json({ok:false,error:"Каталог временно недоступен"});}
+  try{const r=await fetch(u.toString(),{headers:{"user-agent":"MOVIEX/1.0 (film catalogue)",accept:"application/json"},signal:AbortSignal.timeout(10000)});const d=r.ok?await r.json():{},pages=Object.values(d.query?.pages||[]),byTitle=new Map(pages.map(p=>[String(p.title||"").toLowerCase(),p]));const lookup=entry=>{const p=byTitle.get(entry.page.toLowerCase()),image=p?.thumbnail?.source||"";return {...entry,image:/^https:\/\//i.test(entry.poster||"")?entry.poster:(/^https:\/\//i.test(image)?image:""),description:String(p?.extract||"").replace(/\s+/g," ").slice(0,320)};};res.setHeader("Cache-Control","public, s-maxage=900, stale-while-revalidate=3600");return res.status(200).json({ok:true,source:"editorial-fallback",tmdbAvailable:false,updatedAt:new Date().toISOString(),catalogDate:today,featured:GROUPS.featured.map(lookup),upcoming:GROUPS.upcoming.map(lookup),genres:Object.fromEntries(["Фантастика","Триллеры","Комедии","Драмы","Ужасы","Боевики"].map(name=>[name,[]]))});}catch(_){return res.status(502).json({ok:false,error:"Каталог временно недоступен"});}
  }
 };
 module.exports.config={maxDuration:30};
