@@ -23,5 +23,6 @@ async function submitSearch(v,target='results'){const q=String(v||'').trim();con
 document.getElementById('search').addEventListener('submit',e=>{e.preventDefault();submitSearch(document.getElementById('query').value)});
 document.getElementById('search2').addEventListener('submit',e=>{e.preventDefault();submitSearch(document.getElementById('query2').value)});
 renderHistory();
+const deepMovie=new URLSearchParams(location.search).get('movie');if(deepMovie){showView('searchview');document.getElementById('query2').value=deepMovie;submitSearch(deepMovie,'results2');}
 if('serviceWorker'in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 </script></body></html>
