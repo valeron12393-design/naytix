@@ -29,25 +29,19 @@ const dateInMoscow=(date=new Date())=>{const parts=new Intl.DateTimeFormat("en-C
 const posterPath=p=>p? "https://image.tmdb.org/t/p/w500"+p:"";
 const mapMovie=m=>({title:m.title||m.original_title||"Без названия",originalTitle:m.original_title||"",originalLanguage:m.original_language||"",year:String((m.release_date||"").slice(0,4)),poster:posterPath(m.poster_path),image:posterPath(m.poster_path),description:String(m.overview||"Описание пока недоступно.").slice(0,320),releaseDate:m.release_date||"",rating:Number(m.vote_average||0),voteCount:Number(m.vote_count||0),popularity:Number(m.popularity||0),tmdbId:m.id,source:"TMDB"});
 async function enrichRussianPosters(movies,token){
- const output=[];
- for(let i=0;i<movies.length;i+=4){
-  const batch=await Promise.all(movies.slice(i,i+4).map(async movie=>{
-   if(!movie.tmdbId)return movie;
-   try{
-    const q=new URLSearchParams({language:"ru-RU",include_image_language:"ru,en,null"});
-    const data=await tmdb("/movie/"+movie.tmdbId+"/images?"+q.toString(),token);
-    const posters=(data.posters||[]).filter(p=>p.file_path);
-    const rank=lang=>lang==="ru"?0:lang===movie.originalLanguage?1:lang==="en"?2:lang==null?3:4;
-    posters.sort((a,b)=>rank(a.iso_639_1)-rank(b.iso_639_1)||(Number(b.vote_average||0)-Number(a.vote_average||0))||(Number(b.vote_count||0)-Number(a.vote_count||0)));
-    const selected=posters[0];
-    if(!selected)return movie;
-    const url=posterPath(selected.file_path);
-    return {...movie,poster:url,image:url,posterLanguage:selected.iso_639_1||"без языка",posterSource:"TMDB"};
-   }catch(e){console.error("MOVIEX localized poster lookup failed",movie.tmdbId,e.message);return movie;}
-  }));
-  output.push(...batch);
- }
- return output;
+ return Promise.all(movies.map(async movie=>{
+  if(!movie.tmdbId)return movie;
+  try{
+   const q=new URLSearchParams({language:"ru-RU",include_image_language:"ru,en,null"});
+   const data=await tmdb("/movie/"+movie.tmdbId+"/images?"+q.toString(),token);
+   const posters=(data.posters||[]).filter(p=>p.file_path);
+   const rank=lang=>lang==="ru"?0:lang===movie.originalLanguage?1:lang==="en"?2:lang==null?3:4;
+   posters.sort((x,y)=>rank(x.iso_639_1)-rank(y.iso_639_1)||(Number(y.vote_average||0)-Number(x.vote_average||0))||(Number(y.vote_count||0)-Number(x.vote_count||0)));
+   const selected=posters[0];if(!selected)return movie;
+   const url=posterPath(selected.file_path);
+   return {...movie,poster:url,image:url,posterLanguage:selected.iso_639_1||"без языка",posterSource:"TMDB"};
+  }catch(e){console.error("MOVIEX localized poster lookup failed",movie.tmdbId,e.message);return movie;}
+ }));
 }
 async function tmdbGenreCatalog(token){
  const genreIds={"Фантастика":878,"Триллеры":53,"Комедии":35,"Драмы":18};
