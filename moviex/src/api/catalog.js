@@ -57,11 +57,12 @@ module.exports=async(req,res)=>{
  const token=process.env.TMDB_API_READ_ACCESS_TOKEN;
  try{
   if(!token)throw new Error("TMDB token is not configured");
-  const [trendingDay,trendingWeek,popular,upcoming,genres]=await Promise.all([
+  const [trendingDay,trendingWeek,popular,upcoming,upcomingFeed,genres]=await Promise.all([
    tmdb("/trending/movie/day?language=ru-RU",token),
    tmdb("/trending/movie/week?language=ru-RU",token),
    tmdb("/movie/popular?language=ru-RU&page=1&region=RU",token),
    tmdb("/discover/movie?include_adult=false&include_video=false&language=ru-RU&page=1&sort_by=popularity.desc&vote_count.gte=20&vote_average.gte=5.5&primary_release_date.gte="+fromDate+"&primary_release_date.lte="+toDate,token),
+   tmdb("/movie/upcoming?language=ru-RU&page=1",token),
    tmdbGenreCatalog(token)
   ]);
   const ranked=new Map();
@@ -73,7 +74,8 @@ module.exports=async(req,res)=>{
   const trustedPool=trendingPool.filter(x=>Number(x.movie.vote_count||0)>=20&&Number(x.movie.vote_average||0)>=5.5);
   const selectedPool=(trustedPool.length>=8?trustedPool:trendingPool).sort((a,b)=>b.score-a.score||Number(b.movie.vote_count||0)-Number(a.movie.vote_count||0));
   const featuredRaw=selectedPool.slice(0,8).map(x=>({...mapMovie(x.movie),trendSignals:x.signals}));
-  const uniqueUpcoming=[...new Map((upcoming.results||[]).filter(m=>m.id&&m.release_date&&m.release_date>=fromDate&&m.release_date<=toDate&&m.poster_path).map(m=>[m.id,m])).values()];
+  const upcomingCandidates=[...(upcoming.results||[]),...(upcomingFeed.results||[])];
+  const uniqueUpcoming=[...new Map(upcomingCandidates.filter(m=>m.id&&m.release_date&&m.release_date>=fromDate&&m.release_date<=toDate&&m.poster_path&&(Number(m.popularity||0)>=10||(Number(m.vote_count||0)>=20&&Number(m.vote_average||0)>=5.5))).map(m=>[m.id,m])).values()];
   const nextRaw=uniqueUpcoming.sort((a,b)=>Number(b.popularity||0)-Number(a.popularity||0)||a.release_date.localeCompare(b.release_date)).slice(0,8).map(mapMovie);
   const [featured,next]=await Promise.all([enrichRussianPosters(featuredRaw,token),enrichRussianPosters(nextRaw,token)]);
   if(!featured.length)throw new Error("TMDB returned an incomplete catalogue");
