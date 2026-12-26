@@ -1,22 +1,22 @@
 const GROUPS={
 featured:[
-{title:"Проект «Аве Мария»",year:"2026",page:"Project Hail Mary (film)"},
-{title:"Мстители: Судный день",year:"2026",page:"Avengers: Doomsday"},
-{title:"Супер Марио: Галактическое кино",year:"2026",page:"The Super Mario Galaxy Movie"},
-{title:"Крик 7",year:"2026",page:"Scream 7"},
-{title:"Дьявол носит Prada 2",year:"2026",page:"The Devil Wears Prada 2"},
-{title:"Одиссея",year:"2026",page:"The Odyssey (2026 film)"},
-{title:"История игрушек 5",year:"2026",page:"Toy Story 5"},
-{title:"Дюна: Часть третья",year:"2026",page:"Dune: Part Three"}
+{title:"Проект «Аве Мария»",year:"2026",page:"Project Hail Mary (film)",poster:"https://m.media-amazon.com/images/M/MV5BNTkwNzJiYTctNzI3NC00NjE1LTlhYjktY2Q5MTdmMWFmNzcxXkEyXkFqcGc%40._V1_QL75_UX5530_.jpg"},
+{title:"Мстители: Судный день",year:"2026",page:"Avengers: Doomsday",poster:"https://catalog.cinema-api.com/cf/images/ncg-images/04a9cb3d9fd24b45af544b44cd4b4105.jpg?version=BDA0A2AE6D2C54940BE5B87E4252394E"},
+{title:"Супер Марио: Галактическое кино",year:"2026",page:"The Super Mario Galaxy Movie",poster:"https://www.crank-in.net/img/db/261062080196234_1200.jpg"},
+{title:"Крик 7",year:"2026",page:"Scream 7",poster:"https://i.ibb.co/4ZW0MrBR/IMG-1981.jpg"},
+{title:"Дьявол носит Prada 2",year:"2026",page:"The Devil Wears Prada 2",poster:"https://resizing.flixster.com/nDyeWG-KIXjAvnuOzKB2sLzbaNI%3D/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzLzZiNzQyMTM3LWMwMWEtNDcwZS1hYTNmLWIwZTRlOWU1ODcyOC5qcGc="},
+{title:"Одиссея",year:"2026",page:"The Odyssey (2026 film)",poster:"https://dx35vtwkllhj9.cloudfront.net/universalstudios/the-odyssey/images/regions/ca/onesheet.jpg"},
+{title:"История игрушек 5",year:"2026",page:"Toy Story 5",poster:"https://cdn-origin.cool-style.com.tw/cool/2026/02/HBiF-2zagAANA-i.jpg"},
+{title:"Дюна: Часть третья",year:"2026",page:"Dune: Part Three",poster:"https://www.imax.com/_next/image?q=75&url=https%3A%2F%2Fimages.ctfassets.net%2Fc4ucztjx9pmu%2F5GKRRV43QjQtzHI8ScLPKg%2Ff88bb5d8ae463cc052e68e2623a4c9ce%2FDUNE3_CHARACTER_TIMOTHEE_1080x1600px_V01.jpg&w=1440"}
 ],
 upcoming:[
-{title:"Мстители: Секретные войны",year:"2027",page:"Avengers: Secret Wars"},
-{title:"Холодное сердце 3",year:"2027",page:"Frozen 3"},
+{title:"Мстители: Секретные войны",year:"2027",page:"Avengers: Secret Wars",poster:"https://cdn.district.in/movies-assets/images/cinema/Avenger-Secretwar--Gallery-de4ac090-a030-11ef-843d-e74b2eec51b9.jpg"},
+{title:"Холодное сердце 3",year:"2027",page:"Frozen 3",poster:"https://lacartelera.pe/app/public_root/poster/20240216-screenshot_554.jpg"},
 {title:"Шрек 5",year:"2027",page:"Shrek 5"},
-{title:"Легенда о Зельде",year:"2027",page:"The Legend of Zelda (film)"},
-{title:"Человек-паук: За пределами вселенной",year:"2027",page:"Spider-Man: Beyond the Spider-Verse"},
-{title:"Звёздные войны: Истребитель",year:"2027",page:"Star Wars: Starfighter"},
-{title:"Охота на Голлума",year:"2027",page:"The Lord of the Rings: The Hunt for Gollum"},
+{title:"Легенда о Зельде",year:"2027",page:"The Legend of Zelda (film)",poster:"https://contents.oricon.co.jp/upimg/news/2377000/2376723/20250328_234635_p_o_97546170.jpg"},
+{title:"Человек-паук: За пределами вселенной",year:"2027",page:"Spider-Man: Beyond the Spider-Verse",poster:"https://image.tmdb.org/t/p/original/inrtyoe5NVLy6Y8meiTpSwOb8pg.jpg"},
+{title:"Звёздные войны: Истребитель",year:"2027",page:"Star Wars: Starfighter",poster:"https://i0.wp.com/firewireblog.com/wp-content/uploads/2025/04/491516803_18369664795126634_530087447580248081_n.jpg?fit=1080%2C1080&ssl=1"},
+{title:"Охота на Голлума",year:"2027",page:"The Lord of the Rings: The Hunt for Gollum",poster:"https://cdn.district.in/movies-assets/images/cinema/The-Lord-of-the-Rings_Poster-f6913b50-389d-11f1-840e-63804c65ce25.jpg"},
 {title:"Годзилла и Конг: Сверхновая",year:"2027",page:"Godzilla x Kong: Supernova"}
 ],
 genres:{
@@ -58,7 +58,7 @@ module.exports=async(req,res)=>{
    const page=byTitle.get(entry.page.toLowerCase())||pages.find(p=>String(p.title||"").toLowerCase()===entry.page.toLowerCase());
    const image=page?.thumbnail?.source||"";
    const extract=String(page?.extract||"").replace(/\s+/g," ").trim();
-   return {...entry,image:/^https:\/\//i.test(image)?image:"",description:extract.slice(0,320),wikiTitle:page?.title||entry.page,available:!!page&&!page.missing};
+   return {...entry,image:/^https:\/\//i.test(image)?image:(/^https:\/\//i.test(entry.poster||"")?entry.poster:""),description:extract.slice(0,320),wikiTitle:page?.title||entry.page,available:!!page&&!page.missing};
   };
   return res.setHeader("Cache-Control","public, s-maxage=21600, stale-while-revalidate=86400"),res.status(200).json({ok:true,updatedAt:new Date().toISOString(),featured:GROUPS.featured.map(lookup),upcoming:GROUPS.upcoming.map(lookup),genres:Object.fromEntries(Object.entries(GROUPS.genres).map(([k,v])=>[k,v.map(lookup)]))});
  }catch(e){console.error("MOVIEX catalogue failed",e.message);return res.status(502).json({ok:false,error:"Каталог временно недоступен"});}
