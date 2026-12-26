@@ -27,7 +27,50 @@ genres:{
 }};
 const dateInMoscow=(date=new Date())=>{const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Moscow",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date);const get=t=>parts.find(p=>p.type===t)?.value;return get("year")+"-"+get("month")+"-"+get("day");};
 const posterPath=p=>p? "https://image.tmdb.org/t/p/w500"+p:"";
-const mapMovie=m=>({title:m.title||m.original_title||"Без названия",year:String((m.release_date||"").slice(0,4)),poster:posterPath(m.poster_path),image:posterPath(m.poster_path),description:String(m.overview||"Описание пока недоступно.").slice(0,320),releaseDate:m.release_date||"",rating:Number(m.vote_average||0),voteCount:Number(m.vote_count||0),popularity:Number(m.popularity||0),tmdbId:m.id,source:"TMDB"});
+const mapMovie=m=>({title:m.title||m.original_title||"Без названия",originalTitle:m.original_title||"",originalLanguage:m.original_language||"",year:String((m.release_date||"").slice(0,4)),poster:posterPath(m.poster_path),image:posterPath(m.poster_path),description:String(m.overview||"Описание пока недоступно.").slice(0,320),releaseDate:m.release_date||"",rating:Number(m.vote_average||0),voteCount:Number(m.vote_count||0),popularity:Number(m.popularity||0),tmdbId:m.id,source:"TMDB"});
+async function enrichRussianPosters(movies,token){
+ const output=[];
+ for(let i=0;i<movies.length;i+=4){
+  const batch=await Promise.all(movies.slice(i,i+4).map(async movie=>{
+   if(!movie.tmdbId)return movie;
+   try{
+    const q=new URLSearchParams({language:"ru-RU",include_image_language:"ru,en,null"});
+    const data=await tmdb("/movie/"+movie.tmdbId+"/images?"+q.toString(),token);
+    const posters=(data.posters||[]).filter(p=>p.file_path);
+    const rank=lang=>lang==="ru"?0:lang===movie.originalLanguage?1:lang==="en"?2:lang==null?3:4;
+    posters.sort((a,b)=>rank(a.iso_639_1)-rank(b.iso_639_1)||(Number(b.vote_average||0)-Number(a.vote_average||0))||(Number(b.vote_count||0)-Number(a.vote_count||0)));
+    const selected=posters[0];
+    if(!selected)return movie;
+    const url=posterPath(selected.file_path);
+    return {...movie,poster:url,image:url,posterLanguage:selected.iso_639_1||"без языка",posterSource:"TMDB"};
+   }catch(e){console.error("MOVIEX localized poster lookup failed",movie.tmdbId,e.message);return movie;}
+  }));
+  output.push(...batch);
+ }
+ return output;
+}
+async function tmdbGenreCatalog(token){
+ const groups=Object.entries(GROUPS.genres);
+ const fallback=await wikiGenres();
+ const all=await Promise.all(groups.flatMap(([genre,entries])=>entries.map(async entry=>{
+  try{
+   const q=new URLSearchParams({query:entry.title,include_adult:"false",language:"ru-RU",page:"1"});
+   const data=await tmdb("/search/movie?"+q.toString(),token);
+   const candidates=(data.results||[]).filter(m=>!entry.year||String(m.release_date||"").startsWith(entry.year));
+   const normalized=s=>String(s||"").toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/[^\\p{L}\\p{N}]+/gu," ").trim();
+   const target=normalized(entry.title);
+   const selected=candidates.sort((a,b)=>{
+    const score=m=>Math.max(normalized(m.title)===target?100:0,normalized(m.original_title)===target?95:0);
+    return score(b)-score(a)||Number(b.vote_count||0)-Number(a.vote_count||0);
+   })[0];
+   if(!selected)return null;
+   return {genre,entry:{...mapMovie(selected),genre}};
+  }catch(e){console.error("MOVIEX TMDB genre lookup failed",entry.title,e.message);return null;}
+ })));
+ const byGenre=new Map(groups.map(([name])=>[name,[]]));
+ for(const item of all)if(item?.entry)byGenre.get(item.genre).push(item.entry);
+ return Object.fromEntries(groups.map(([name,entries])=>[name,byGenre.get(name).length?byGenre.get(name):fallback[name]]));
+}
 async function tmdb(path,token){const response=await fetch("https://api.themoviedb.org/3"+path,{headers:{authorization:"Bearer "+token,accept:"application/json"},signal:AbortSignal.timeout(12000)});if(!response.ok)throw new Error("TMDB HTTP "+response.status);return response.json();}
 async function wikiGenres(){const all=Object.values(GROUPS.genres).flat(),titles=[...new Set(all.map(x=>x.page))],u=new URL("https://en.wikipedia.org/w/api.php");for(const [k,v] of Object.entries({action:"query",titles:titles.join("|"),redirects:"1",prop:"pageimages|extracts",piprop:"thumbnail",pithumbsize:"420",exintro:"1",explaintext:"1",exchars:"650",format:"json"}))u.searchParams.set(k,v);try{const r=await fetch(u.toString(),{headers:{"user-agent":"MOVIEX/1.0 (film catalogue)",accept:"application/json"},signal:AbortSignal.timeout(10000)});if(!r.ok)return GROUPS.genres;const d=await r.json(),pages=Object.values(d.query?.pages||{}),byTitle=new Map(pages.map(p=>[String(p.title||"").toLowerCase(),p]));return Object.fromEntries(Object.entries(GROUPS.genres).map(([name,list])=>[name,list.map(entry=>{const p=byTitle.get(entry.page.toLowerCase()),image=p?.thumbnail?.source||"";return {...entry,image:/^https:\/\//i.test(image)?image:"",poster:/^https:\/\//i.test(image)?image:"",description:String(p?.extract||"").replace(/\s+/g," ").slice(0,320)};})]));}catch(_){return GROUPS.genres;}}
 module.exports=async(req,res)=>{
@@ -40,12 +83,13 @@ module.exports=async(req,res)=>{
   const [popular,upcoming,genres,candidateResults]=await Promise.all([
    tmdb("/discover/movie?include_adult=false&include_video=false&language=ru-RU&page=1&sort_by=popularity.desc&vote_count.gte=25&vote_average.gte=5.5&primary_release_date.gte="+year+"-01-01&primary_release_date.lte="+today,token),
    tmdb("/discover/movie?include_adult=false&include_video=false&language=ru-RU&page=1&sort_by=popularity.desc&vote_count.gte=1&primary_release_date.gte="+fromDate+"&primary_release_date.lte="+toDate,token),
-   wikiGenres(),
+   tmdbGenreCatalog(token),
    Promise.all(candidateSearches)
   ]);
-  const featured=(popular.results||[]).filter(m=>m.release_date&&m.release_date<=today&&m.poster_path).slice(0,8).map(mapMovie);
+  const featuredRaw=(popular.results||[]).filter(m=>m.release_date&&m.release_date<=today&&m.poster_path).slice(0,8).map(mapMovie);
   const upcomingPool=[...(upcoming.results||[]),...candidateResults.filter(Boolean)],uniqueUpcoming=[...new Map(upcomingPool.filter(m=>m.release_date&&m.release_date>today).map(m=>[m.id,m])).values()];
-  const next=uniqueUpcoming.sort((a,b)=>a.release_date.localeCompare(b.release_date)).slice(0,8).map(mapMovie);
+  const nextRaw=uniqueUpcoming.sort((a,b)=>a.release_date.localeCompare(b.release_date)).slice(0,8).map(mapMovie);
+  const [featured,next]=await Promise.all([enrichRussianPosters(featuredRaw,token),enrichRussianPosters(nextRaw,token)]);
   if(!featured.length||!next.length)throw new Error("TMDB returned an incomplete catalogue");
   res.setHeader("Cache-Control","public, s-maxage=3600, stale-while-revalidate=86400");
   return res.status(200).json({ok:true,source:"TMDB",updatedAt:new Date().toISOString(),catalogDate:today,featured,upcoming:next,genres});
