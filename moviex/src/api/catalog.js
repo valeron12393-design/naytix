@@ -67,13 +67,23 @@ module.exports=async(req,res)=>{
  try{
   if(!token)throw new Error("TMDB token is not configured");
   const candidateSearches=GROUPS.upcoming.map(async entry=>{try{const q=new URLSearchParams({query:entry.page,include_adult:"false",language:"ru-RU",page:"1"});const d=await tmdb("/search/movie?"+q.toString(),token);return (d.results||[]).find(m=>m.release_date&&m.release_date>today&&m.release_date.slice(0,4)===entry.year)||null;}catch(_){return null;}});
-  const [popular,upcoming,genres,candidateResults]=await Promise.all([
-   tmdb("/discover/movie?include_adult=false&include_video=false&language=ru-RU&page=1&sort_by=popularity.desc&vote_count.gte=25&vote_average.gte=5.5&primary_release_date.gte="+year+"-01-01&primary_release_date.lte="+today,token),
+  const [trendingDay,trendingWeek,popular,upcoming,genres,candidateResults]=await Promise.all([
+   tmdb("/trending/movie/day?language=ru-RU",token),
+   tmdb("/trending/movie/week?language=ru-RU",token),
+   tmdb("/movie/popular?language=ru-RU&page=1&region=RU",token),
    tmdb("/discover/movie?include_adult=false&include_video=false&language=ru-RU&page=1&sort_by=popularity.desc&vote_count.gte=1&primary_release_date.gte="+fromDate+"&primary_release_date.lte="+toDate,token),
    tmdbGenreCatalog(token),
    Promise.all(candidateSearches)
   ]);
-  const featuredRaw=(popular.results||[]).filter(m=>m.release_date&&m.release_date<=today&&m.poster_path).slice(0,8).map(mapMovie);
+  const ranked=new Map();
+  const addRanked=(list,weight)=>{(list||[]).forEach((m,index)=>{if(!m?.id)return;const old=ranked.get(m.id)||{movie:m,score:0,signals:0};old.score+=weight/(index+1);old.signals++;if((m.overview||"").length>(old.movie.overview||"").length)old.movie={...old.movie,...m};ranked.set(m.id,old);});};
+  addRanked(trendingDay.results,0.55);
+  addRanked(trendingWeek.results,0.30);
+  addRanked(popular.results,0.15);
+  const trendingPool=[...ranked.values()].filter(x=>x.movie.release_date&&x.movie.release_date<=today&&x.movie.poster_path);
+  const trustedPool=trendingPool.filter(x=>Number(x.movie.vote_count||0)>=20&&Number(x.movie.vote_average||0)>=5.5);
+  const selectedPool=(trustedPool.length>=8?trustedPool:trendingPool).sort((a,b)=>b.score-a.score||Number(b.movie.vote_count||0)-Number(a.movie.vote_count||0));
+  const featuredRaw=selectedPool.slice(0,8).map(x=>({...mapMovie(x.movie),trendSignals:x.signals}));
   const upcomingPool=[...(upcoming.results||[]),...candidateResults.filter(Boolean)],uniqueUpcoming=[...new Map(upcomingPool.filter(m=>m.release_date&&m.release_date>today).map(m=>[m.id,m])).values()];
   const nextRaw=uniqueUpcoming.sort((a,b)=>a.release_date.localeCompare(b.release_date)).slice(0,8).map(mapMovie);
   const [featured,next]=await Promise.all([enrichRussianPosters(featuredRaw,token),enrichRussianPosters(nextRaw,token)]);
