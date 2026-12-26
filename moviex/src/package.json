@@ -1,1 +1,1 @@
-{"name":"moviex","version":"1.0.0","private":true,"dependencies":{"@vercel/blob":"^2.0.0"}}
+{"name":"moviex","version":"1.0.0","private":true,"dependencies":{"@vercel/blob":"^2.0.0","web-push":"^3.6.7"}}
