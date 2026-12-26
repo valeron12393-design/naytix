@@ -7,7 +7,7 @@ module.exports=async(req,res)=>{
  if(!secret||req.headers.authorization!=="Bearer "+secret)return res.status(401).json({ok:false});
  try{
   const day=dateInMoscow();
-  const response=await fetch(APP+"/api/catalog?day="+day+"&refresh="+Date.now(),{headers:{accept:"application/json","cache-control":"no-cache"},signal:AbortSignal.timeout(25000)});
+  const response=await fetch(APP+"/api/catalog?day="+day,{headers:{accept:"application/json","cache-control":"no-cache"},signal:AbortSignal.timeout(25000)});
   const data=await response.json();
   if(!response.ok||!data.ok)throw new Error("Catalog refresh returned HTTP "+response.status);
   const count=list=>(Array.isArray(list)?list.length:0);
