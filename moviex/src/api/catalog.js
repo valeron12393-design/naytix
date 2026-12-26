@@ -50,29 +50,17 @@ async function enrichRussianPosters(movies,token){
  return output;
 }
 async function tmdbGenreCatalog(token){
- const groups=Object.entries(GROUPS.genres);
- const fallback=await wikiGenres();
- const all=await Promise.all(groups.flatMap(([genre,entries])=>entries.map(async entry=>{
+ const genreIds={"Фантастика":878,"Триллеры":53,"Комедии":35,"Драмы":18};
+ const entries=await Promise.all(Object.entries(genreIds).map(async([name,id])=>{
   try{
-   const q=new URLSearchParams({query:entry.title,include_adult:"false",language:"ru-RU",page:"1"});
-   const data=await tmdb("/search/movie?"+q.toString(),token);
-   const candidates=(data.results||[]).filter(m=>!entry.year||String(m.release_date||"").startsWith(entry.year));
-   const normalized=s=>String(s||"").toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/[^\\p{L}\\p{N}]+/gu," ").trim();
-   const target=normalized(entry.title);
-   const selected=candidates.sort((a,b)=>{
-    const score=m=>Math.max(normalized(m.title)===target?100:0,normalized(m.original_title)===target?95:0);
-    return score(b)-score(a)||Number(b.vote_count||0)-Number(a.vote_count||0);
-   })[0];
-   if(!selected)return null;
-   return {genre,entry:{...mapMovie(selected),genre}};
-  }catch(e){console.error("MOVIEX TMDB genre lookup failed",entry.title,e.message);return null;}
- })));
- const byGenre=new Map(groups.map(([name])=>[name,[]]));
- for(const item of all)if(item?.entry)byGenre.get(item.genre).push(item.entry);
- return Object.fromEntries(groups.map(([name,entries])=>[name,byGenre.get(name).length?byGenre.get(name):fallback[name]]));
+   const q=new URLSearchParams({include_adult:"false",include_video:"false",language:"ru-RU",page:"1",sort_by:"popularity.desc",vote_count_gte:"25",vote_average_gte:"5.5",with_genres:String(id)});
+   const data=await tmdb("/discover/movie?"+q.toString(),token);
+   const movies=(data.results||[]).filter(m=>m.poster_path).slice(0,4).map(m=>({...mapMovie(m),genre:name}));
+   return [name,movies.length?movies:GROUPS.genres[name]];
+  }catch(e){console.error("MOVIEX TMDB genre discovery failed",name,e.message);return [name,GROUPS.genres[name]];}
+ }));
+ return Object.fromEntries(entries);
 }
-async function tmdb(path,token){const response=await fetch("https://api.themoviedb.org/3"+path,{headers:{authorization:"Bearer "+token,accept:"application/json"},signal:AbortSignal.timeout(12000)});if(!response.ok)throw new Error("TMDB HTTP "+response.status);return response.json();}
-async function wikiGenres(){const all=Object.values(GROUPS.genres).flat(),titles=[...new Set(all.map(x=>x.page))],u=new URL("https://en.wikipedia.org/w/api.php");for(const [k,v] of Object.entries({action:"query",titles:titles.join("|"),redirects:"1",prop:"pageimages|extracts",piprop:"thumbnail",pithumbsize:"420",exintro:"1",explaintext:"1",exchars:"650",format:"json"}))u.searchParams.set(k,v);try{const r=await fetch(u.toString(),{headers:{"user-agent":"MOVIEX/1.0 (film catalogue)",accept:"application/json"},signal:AbortSignal.timeout(10000)});if(!r.ok)return GROUPS.genres;const d=await r.json(),pages=Object.values(d.query?.pages||{}),byTitle=new Map(pages.map(p=>[String(p.title||"").toLowerCase(),p]));return Object.fromEntries(Object.entries(GROUPS.genres).map(([name,list])=>[name,list.map(entry=>{const p=byTitle.get(entry.page.toLowerCase()),image=p?.thumbnail?.source||"";return {...entry,image:/^https:\/\//i.test(image)?image:"",poster:/^https:\/\//i.test(image)?image:"",description:String(p?.extract||"").replace(/\s+/g," ").slice(0,320)};})]));}catch(_){return GROUPS.genres;}}
 module.exports=async(req,res)=>{
  if(req.method!=="GET")return res.status(405).json({ok:false});
  const today=dateInMoscow(),year=today.slice(0,4),tomorrow=new Date(Date.now()+86400000),fromDate=dateInMoscow(tomorrow),toDate=String(Number(year)+1)+"-12-31";
