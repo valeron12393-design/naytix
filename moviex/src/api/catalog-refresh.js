@@ -5,7 +5,7 @@ module.exports=async(req,res)=>{
  const secret=process.env.CRON_SECRET;
  if(!secret||req.headers.authorization!=="Bearer "+secret)return res.status(401).json({ok:false});
  try{
-  const response=await fetch(APP+"/api/catalog",{headers:{accept:"application/json","cache-control":"no-cache"},signal:AbortSignal.timeout(20000)});
+  const response=await fetch(APP+"/api/catalog?day="+new Date().toISOString().slice(0,10),{headers:{accept:"application/json","cache-control":"no-cache"},signal:AbortSignal.timeout(20000)});
   const data=await response.json();
   if(!response.ok||!data.ok)throw new Error("Catalog refresh returned HTTP "+response.status);
   const count=list=>(Array.isArray(list)?list.length:0);
