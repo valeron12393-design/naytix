@@ -36,13 +36,16 @@ module.exports=async(req,res)=>{
  const token=process.env.TMDB_API_READ_ACCESS_TOKEN;
  try{
   if(!token)throw new Error("TMDB token is not configured");
-  const [popular,upcoming,genres]=await Promise.all([
+  const candidateSearches=GROUPS.upcoming.map(async entry=>{try{const q=new URLSearchParams({query:entry.page,include_adult:"false",language:"ru-RU",page:"1"});const d=await tmdb("/search/movie?"+q.toString(),token);return (d.results||[]).find(m=>m.release_date&&m.release_date>today&&m.release_date.slice(0,4)===entry.year)||null;}catch(_){return null;}});
+  const [popular,upcoming,genres,candidateResults]=await Promise.all([
    tmdb("/discover/movie?include_adult=false&include_video=false&language=ru-RU&page=1&sort_by=popularity.desc&vote_count.gte=25&vote_average.gte=5.5&primary_release_date.gte="+year+"-01-01&primary_release_date.lte="+today,token),
    tmdb("/discover/movie?include_adult=false&include_video=false&language=ru-RU&page=1&sort_by=popularity.desc&vote_count.gte=1&primary_release_date.gte="+fromDate+"&primary_release_date.lte="+toDate,token),
-   wikiGenres()
+   wikiGenres(),
+   Promise.all(candidateSearches)
   ]);
   const featured=(popular.results||[]).filter(m=>m.release_date&&m.release_date<=today&&m.poster_path).slice(0,8).map(mapMovie);
-  const next=(upcoming.results||[]).filter(m=>m.release_date&&m.release_date>today).sort((a,b)=>a.release_date.localeCompare(b.release_date)).slice(0,8).map(mapMovie);
+  const upcomingPool=[...(upcoming.results||[]),...candidateResults.filter(Boolean)],uniqueUpcoming=[...new Map(upcomingPool.filter(m=>m.release_date&&m.release_date>today).map(m=>[m.id,m])).values()];
+  const next=uniqueUpcoming.sort((a,b)=>a.release_date.localeCompare(b.release_date)).slice(0,8).map(mapMovie);
   if(!featured.length||!next.length)throw new Error("TMDB returned an incomplete catalogue");
   res.setHeader("Cache-Control","public, s-maxage=3600, stale-while-revalidate=86400");
   return res.status(200).json({ok:true,source:"TMDB",updatedAt:new Date().toISOString(),catalogDate:today,featured,upcoming:next,genres});
