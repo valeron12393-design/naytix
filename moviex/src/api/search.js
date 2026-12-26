@@ -220,7 +220,7 @@ return null;
 }
 async function tmdbMovieEvidence(query,year){
 const token=process.env.TMDB_API_READ_ACCESS_TOKEN;if(!token)return null;
-const base=clean(query).replace(/\b(?:19|20)\\d{2}\b/g," ").replace(/\s+/g," ").trim();if(!base)return null;
+const base=clean(query).replace(/\b(?:19|20)\d{2}\b/g," ").replace(/\s+/g," ").trim();if(!base)return null;
 try{
 const params=new URLSearchParams({query:base,include_adult:"false",language:"ru-RU",page:"1"});if(year)params.set("primary_release_year",String(year));
 const response=await fetch("https://api.themoviedb.org/3/search/movie?"+params.toString(),{headers:{authorization:"Bearer "+token,accept:"application/json"},signal:AbortSignal.timeout(9000)});
