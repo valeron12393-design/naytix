@@ -28,6 +28,11 @@ genres:{
 const dateInMoscow=(date=new Date())=>{const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Moscow",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date);const get=t=>parts.find(p=>p.type===t)?.value;return get("year")+"-"+get("month")+"-"+get("day");};
 const posterPath=p=>p? "https://image.tmdb.org/t/p/w500"+p:"";
 const mapMovie=m=>({title:m.title||m.original_title||"Без названия",originalTitle:m.original_title||"",originalLanguage:m.original_language||"",year:String((m.release_date||"").slice(0,4)),poster:posterPath(m.poster_path),image:posterPath(m.poster_path),description:String(m.overview||"Описание пока недоступно.").slice(0,320),releaseDate:m.release_date||"",rating:Number(m.vote_average||0),voteCount:Number(m.vote_count||0),popularity:Number(m.popularity||0),tmdbId:m.id,source:"TMDB"});
+async function tmdb(path,token){
+ const response=await fetch("https://api.themoviedb.org/3"+path,{headers:{authorization:"Bearer "+token,accept:"application/json"},signal:AbortSignal.timeout(12000)});
+ if(!response.ok)throw new Error("TMDB HTTP "+response.status);
+ return response.json();
+}
 async function enrichRussianPosters(movies,token){
  return Promise.all(movies.map(async movie=>{
   if(!movie.tmdbId)return movie;
@@ -47,7 +52,7 @@ async function tmdbGenreCatalog(token){
  const genreIds={"Фантастика":878,"Триллеры":53,"Комедии":35,"Драмы":18};
  const entries=await Promise.all(Object.entries(genreIds).map(async([name,id])=>{
   try{
-   const q=new URLSearchParams({include_adult:"false",include_video:"false",language:"ru-RU",page:"1",sort_by:"popularity.desc",vote_count_gte:"25",vote_average_gte:"5.5",with_genres:String(id)});
+   const q=new URLSearchParams({include_adult:"false",include_video:"false",language:"ru-RU",page:"1",sort_by:"popularity.desc","vote_count.gte":"25","vote_average.gte":"5.5",with_genres:String(id)});
    const data=await tmdb("/discover/movie?"+q.toString(),token);
    const movies=(data.results||[]).filter(m=>m.poster_path).slice(0,4).map(m=>({...mapMovie(m),genre:name}));
    return [name,movies.length?movies:GROUPS.genres[name]];
