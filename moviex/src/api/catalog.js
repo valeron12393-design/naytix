@@ -32,7 +32,7 @@ async function tmdb(path,token){const response=await fetch("https://api.themovie
 async function wikiGenres(){const all=Object.values(GROUPS.genres).flat(),titles=[...new Set(all.map(x=>x.page))],u=new URL("https://en.wikipedia.org/w/api.php");for(const [k,v] of Object.entries({action:"query",titles:titles.join("|"),redirects:"1",prop:"pageimages|extracts",piprop:"thumbnail",pithumbsize:"420",exintro:"1",explaintext:"1",exchars:"650",format:"json"}))u.searchParams.set(k,v);try{const r=await fetch(u.toString(),{headers:{"user-agent":"MOVIEX/1.0 (film catalogue)",accept:"application/json"},signal:AbortSignal.timeout(10000)});if(!r.ok)return GROUPS.genres;const d=await r.json(),pages=Object.values(d.query?.pages||{}),byTitle=new Map(pages.map(p=>[String(p.title||"").toLowerCase(),p]));return Object.fromEntries(Object.entries(GROUPS.genres).map(([name,list])=>[name,list.map(entry=>{const p=byTitle.get(entry.page.toLowerCase()),image=p?.thumbnail?.source||"";return {...entry,image:/^https:\/\//i.test(image)?image:"",poster:/^https:\/\//i.test(image)?image:"",description:String(p?.extract||"").replace(/\s+/g," ").slice(0,320)};})]));}catch(_){return GROUPS.genres;}}
 module.exports=async(req,res)=>{
  if(req.method!=="GET")return res.status(405).json({ok:false});
- const today=dateInMoscow(),year=today.slice(0,4),tomorrow=new Date(Date.now()+86400000),fromDate=dateInMoscow(tomorrow),toDate=year+"-12-31";
+ const today=dateInMoscow(),year=today.slice(0,4),tomorrow=new Date(Date.now()+86400000),fromDate=dateInMoscow(tomorrow),toDate=String(Number(year)+1)+"-12-31";
  const token=process.env.TMDB_API_READ_ACCESS_TOKEN;
  try{
   if(!token)throw new Error("TMDB token is not configured");
