@@ -11,12 +11,10 @@
       "maxDuration": 60
     }
   },
-  "schedules": {
-    "moviex-daily-favorites-check": {
+  "crons": [
+    {
       "path": "/api/monitor",
-      "schedule": "0 18 * * *",
-      "timezone": "Europe/Moscow",
-      "requestMethod": "GET"
+      "schedule": "0 15 * * *"
     }
-  }
+  ]
 }
