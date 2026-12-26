@@ -80,9 +80,10 @@ const title=clean(item.title||""),description=clean(item.description||""),id=Str
 let url=String(item.url||"");
 if(!/^https:\/\/rutube\.ru\/video\/[\w-]+\/?$/i.test(url)&&/^[a-f0-9]{32}$/i.test(id))url="https://rutube.ru/video/"+id+"/";
 if(url&&!url.endsWith("/"))url+="/";
-const seconds=duration(item.duration_seconds??item.duration??0),authorId=String(item.author?.id||item.author_id||"");
-const views=Number(item.views_count||item.views||0)||0;
-return{title,url,description,duration:seconds,russian:hasRussianAudio(title,description),quality:videoQuality(title+" "+description),views,subscribers:Number(item.author?.subscribers_count||0)||0,popularityScore:Math.min(5,Math.log10(views+1)),author:clean(item.author?.name||item.author_name||""),authorId,created_ts:item.published_at||item.created_at||"",thumbnail:item.thumbnail_url||""};
+const seconds=duration(item.duration_seconds??item.duration??0),authorId=String(item.channel_id||item.channelId||item.author_id||item.author?.id||item.channel?.id||"");
+const views=Number(item.views_count||item.views||item.view_count||0)||0,authorName=typeof item.author==="string"?item.author:(item.author?.name||item.author_name||item.channel?.name||"");
+const quality=videoQuality(item.quality||item.resolution||title+" "+description);
+return{title,url,description,duration:seconds,russian:hasRussianAudio(title,description),quality,views,subscribers:Number(item.author?.subscribers_count||item.channel?.subscribers_count||item.subscribers_count||0)||0,popularityScore:Math.min(5,Math.log10(views+1)),author:clean(authorName),authorId,created_ts:item.published_at||item.created_at||"",thumbnail:item.thumbnail_url||item.thumbnail||""};
 }).filter(v=>v.title&&/^https:\/\/rutube\.ru\/video\/[\w-]+\/$/.test(v.url)&&v.duration>=3000&&rutubeTitleMatches(query,v.title,v.description,[])&&fullLength(v.title,v.description,v.duration)&&rutubeFilmEvidence(v.title,v.description,v.duration,query,[])&&!sportsContent(v.title+" "+v.description)&&!/(?:скрудж\s*макдак|donald\s*duck|дисней|мультфильм|мультсериал|зуб|десн|челюст|ротов|стоматолог|исцелени|медитац|курс|обучени|лекци|политик|новостн|молодост|красот|технологи|гаряев|омолож|лимф|кож|волос|чакр|эзотер|нумеролог|матриц[аы] судьб)/i.test(v.title+" "+v.description));
 return{movies,trailer:null,diag:{status:"ok",rawCount:items.length,query,movies:movies.map(v=>({title:v.title,url:v.url,author:v.author,authorId:v.authorId,duration:v.duration,quality:v.quality,views:v.views}))}};
 }
