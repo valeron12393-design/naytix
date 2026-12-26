@@ -9,7 +9,15 @@ featured:[
 {title:"История игрушек 5",year:"2026",page:"Toy Story 5",poster:"https://cdn-origin.cool-style.com.tw/cool/2026/02/HBiF-2zagAANA-i.jpg"},
 {title:"Дюна: Часть третья",year:"2026",page:"Dune: Part Three",poster:"https://www.imax.com/_next/image?q=75&url=https%3A%2F%2Fimages.ctfassets.net%2Fc4ucztjx9pmu%2F5GKRRV43QjQtzHI8ScLPKg%2Ff88bb5d8ae463cc052e68e2623a4c9ce%2FDUNE3_CHARACTER_TIMOTHEE_1080x1600px_V01.jpg&w=1440"}
 ],
-upcoming:[],
+upcoming:[
+{title:"Пчеловод 2",year:"2027",page:"The Beekeeper 2"},
+{title:"Дети крови и костей",year:"2027",page:"Children of Blood and Bone"},
+{title:"Повелители войны",year:"2027",page:"Lords of War"},
+{title:"Ледниковый период: Точка кипения",year:"2027",page:"Ice Age: Boiling Point"},
+{title:"Племянник чародея",year:"2027",page:"The Magician's Nephew"},
+{title:"Останься",year:"2027",page:"Remain"},
+{title:"Король возвращения",year:"2027",page:"The Comeback King"}
+],
 genres:{
 "Фантастика":[{title:"Дюна",year:"2021",page:"Dune (2021 film)"},{title:"Интерстеллар",year:"2014",page:"Interstellar (film)"},{title:"Матрица",year:"1999",page:"The Matrix"},{title:"Начало",year:"2010",page:"Inception"}],
 "Триллеры":[{title:"Остров проклятых",year:"2010",page:"Shutter Island (film)"},{title:"Семь",year:"1995",page:"Se7en"},{title:"Пленницы",year:"2013",page:"Prisoners (2013 film)"},{title:"Исчезнувшая",year:"2014",page:"Gone Girl (film)"}],
@@ -57,13 +65,15 @@ module.exports=async(req,res)=>{
  const token=process.env.TMDB_API_READ_ACCESS_TOKEN;
  try{
   if(!token)throw new Error("TMDB token is not configured");
-  const [trendingDay,trendingWeek,popular,upcoming,upcomingFeed,genres]=await Promise.all([
+  const candidateSearches=GROUPS.upcoming.map(async entry=>{try{const q=new URLSearchParams({query:entry.page,include_adult:"false",language:"ru-RU",page:"1"});const d=await tmdb("/search/movie?"+q.toString(),token);return (d.results||[]).find(m=>m.release_date&&m.release_date>=fromDate&&m.release_date<=toDate&&m.poster_path)||null;}catch(_){return null;}});
+  const [trendingDay,trendingWeek,popular,upcoming,upcomingFeed,genres,candidateResults]=await Promise.all([
    tmdb("/trending/movie/day?language=ru-RU",token),
    tmdb("/trending/movie/week?language=ru-RU",token),
    tmdb("/movie/popular?language=ru-RU&page=1&region=RU",token),
    tmdb("/discover/movie?include_adult=false&include_video=false&language=ru-RU&page=1&sort_by=popularity.desc&vote_count.gte=20&vote_average.gte=5.5&primary_release_date.gte="+fromDate+"&primary_release_date.lte="+toDate,token),
    tmdb("/movie/upcoming?language=ru-RU&page=1",token),
-   tmdbGenreCatalog(token)
+   tmdbGenreCatalog(token),
+   Promise.all(candidateSearches)
   ]);
   const ranked=new Map();
   const addRanked=(list,weight)=>{(list||[]).forEach((m,index)=>{if(!m?.id)return;const old=ranked.get(m.id)||{movie:m,score:0,signals:0};old.score+=weight/(index+1);old.signals++;if((m.overview||"").length>(old.movie.overview||"").length)old.movie={...old.movie,...m};ranked.set(m.id,old);});};
@@ -74,7 +84,7 @@ module.exports=async(req,res)=>{
   const trustedPool=trendingPool.filter(x=>Number(x.movie.vote_count||0)>=20&&Number(x.movie.vote_average||0)>=5.5);
   const selectedPool=(trustedPool.length>=8?trustedPool:trendingPool).sort((a,b)=>b.score-a.score||Number(b.movie.vote_count||0)-Number(a.movie.vote_count||0));
   const featuredRaw=selectedPool.slice(0,8).map(x=>({...mapMovie(x.movie),trendSignals:x.signals}));
-  const upcomingCandidates=[...(upcoming.results||[]),...(upcomingFeed.results||[])];
+  const upcomingCandidates=[...(upcoming.results||[]),...(upcomingFeed.results||[]),...candidateResults.filter(Boolean)];
   const uniqueUpcoming=[...new Map(upcomingCandidates.filter(m=>m.id&&m.release_date&&m.release_date>=fromDate&&m.release_date<=toDate&&m.poster_path&&(Number(m.popularity||0)>=10||(Number(m.vote_count||0)>=20&&Number(m.vote_average||0)>=5.5))).map(m=>[m.id,m])).values()];
   const nextRaw=uniqueUpcoming.sort((a,b)=>Number(b.popularity||0)-Number(a.popularity||0)||a.release_date.localeCompare(b.release_date)).slice(0,8).map(mapMovie);
   const [featured,next]=await Promise.all([enrichRussianPosters(featuredRaw,token),enrichRussianPosters(nextRaw,token)]);
