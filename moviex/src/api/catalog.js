@@ -58,7 +58,7 @@ module.exports=async(req,res)=>{
    const page=byTitle.get(entry.page.toLowerCase())||pages.find(p=>String(p.title||"").toLowerCase()===entry.page.toLowerCase());
    const image=page?.thumbnail?.source||"";
    const extract=String(page?.extract||"").replace(/\s+/g," ").trim();
-   return {...entry,image:/^https:\/\//i.test(image)?image:(/^https:\/\//i.test(entry.poster||"")?entry.poster:""),description:extract.slice(0,320),wikiTitle:page?.title||entry.page,available:!!page&&!page.missing};
+   return {...entry,image:/^https:\/\//i.test(entry.poster||"")?entry.poster:(/^https:\/\//i.test(image)?image:""),description:extract.slice(0,320),wikiTitle:page?.title||entry.page,available:!!page&&!page.missing};
   };
   return res.setHeader("Cache-Control","public, s-maxage=21600, stale-while-revalidate=86400"),res.status(200).json({ok:true,updatedAt:new Date().toISOString(),featured:GROUPS.featured.map(lookup),upcoming:GROUPS.upcoming.map(lookup),genres:Object.fromEntries(Object.entries(GROUPS.genres).map(([k,v])=>[k,v.map(lookup)]))});
  }catch(e){console.error("MOVIEX catalogue failed",e.message);return res.status(502).json({ok:false,error:"Каталог временно недоступен"});}
