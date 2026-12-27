@@ -1,5 +1,5 @@
-const CACHE="moviex-shell-v3";
-const CORE=["/manifest.webmanifest","/icon.svg"];
+const CACHE="moviex-shell-v4";
+const CORE=["/manifest.webmanifest","/icon.png"];
 
 self.addEventListener("install",event=>{
   event.waitUntil(
@@ -61,7 +61,7 @@ self.addEventListener("push",event=>{
   let data={};
   try{data=event.data?event.data.json():{};}catch(_){}
   const title=String(data.title||"MOVIEX");
-  const options={body:String(data.body||"Для фильма найдено качество лучше."),icon:"/icon.svg",badge:"/icon.svg",tag:String(data.tag||"moviex-update"),renotify:true,data:{url:String(data.url||"/")}};
+  const options={body:String(data.body||"Для фильма найдено качество лучше."),icon:"/icon.png",badge:"/icon.png",tag:String(data.tag||"moviex-update"),renotify:true,data:{url:String(data.url||"/")}};
   event.waitUntil(self.registration.showNotification(title,options));
 });
 self.addEventListener("notificationclick",event=>{
