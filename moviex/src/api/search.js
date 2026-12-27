@@ -106,10 +106,11 @@ if(response.has_next===false||response.next===null)break;
 }
 return{channelId,items};
 }));
+const authorSearchTerms=[q,...aliases].filter(Boolean),authorSearchResults=await Promise.allSettled(channelIds.flatMap(channelId=>authorSearchTerms.map(async term=>{const u=new URL("https://rutube.ru/api/search/video/");u.searchParams.set("query",term);u.searchParams.set("page","1");u.searchParams.set("limit","30");u.searchParams.set("author_id",channelId);const response=await json(u.toString(),headers);return{channelId,term,items:Array.isArray(response.results)?response.results:[]};})));
 const all=[],rawTitles=[];
-for(let i=0;i<channelResults.length;i++){
-const result=channelResults[i];if(result.status!=="fulfilled"){console.error("MOVIEX RUTUBE channel catalog failed",channelIds[i],result.reason?.message||"unknown");continue;}
-const {channelId,items}=result.value;
+const channelSources=[...channelResults.filter(x=>x.status==="fulfilled").map(x=>x.value),...authorSearchResults.filter(x=>x.status==="fulfilled").map(x=>x.value)];for(let i=0;i<channelResults.length;i++)if(channelResults[i].status!=="fulfilled")console.error("MOVIEX RUTUBE channel catalog failed",channelIds[i],channelResults[i].reason?.message||"unknown");for(let i=0;i<authorSearchResults.length;i++)if(authorSearchResults[i].status!=="fulfilled")console.error("MOVIEX RUTUBE author search failed",authorSearchResults[i].reason?.message||"unknown");
+for(const source of channelSources){
+const {channelId,items}=source;
 for(const item of items){
 const video=item.video&&typeof item.video==="object"?item.video:item,title=clean(video.title||video.name||item.title||item.name||""),description=clean([video.description,video.short_description,item.description,item.short_description].filter(Boolean).join(" ")),rawUrl=String(video.video_url||video.url||video.canonical_url||item.video_url||item.url||""),urlId=(rawUrl.match(/\/video\/([\w-]+)/i)||[])[1],rawId=urlId||video.video_id||video.videoId||video.id||item.video_id||item.videoId||item.id,videoId=String(rawId||"").match(/[a-f0-9]{32}|[a-f0-9-]{36}/i)?.[0]||urlId,seconds=duration(video.duration??video.video_duration??item.duration??item.video_duration),author=rutubeAuthorIdentity(video,item),popularity=rutubePopularity(video,item),url=/^https:\/\/rutube\.ru\/video\/[\w-]+\/?$/i.test(rawUrl)?rawUrl.replace(/\/$/,"")+"/":videoId?"https://rutube.ru/video/"+encodeURIComponent(videoId)+"/":"";
 if(title)rawTitles.push({title,duration:seconds,author:author.name||"Фильмач",authorId:author.id||channelId});if(!title||!url||seconds<3000||![q,...aliases].some(term=>rutubeTitleMatches(term,title,description,[]))||!fullLength(title,description,seconds)||!rutubeFilmEvidence(title,description,seconds,q,aliases)||sportsContent(title+" "+description))continue;
@@ -118,7 +119,7 @@ all.push({title,url,description,duration:seconds,russian:hasRussianAudio(title,d
 }
 const unique=new Map();for(const video of all){if(!unique.has(video.url))unique.set(video.url,video);}
 const movies=[...unique.values()].sort((a,b)=>rutubeCandidateScore(b,q)-rutubeCandidateScore(a,q)).slice(0,20);
-const titleTerms=[...new Set([q,...aliases].flatMap(term=>words(rutubeTitleCore(term))).filter(word=>word.length>=4))],titleHits=rawTitles.filter(v=>titleTerms.some(word=>words(rutubeTitleCore(v.title)).some(token=>token===word||(token.length>=5&&word.length>=5&&(token.startsWith(word)||word.startsWith(token)))))).slice(0,40);return{movies,diag:{status:"ok",channels:channelIds.map((id,i)=>({id,count:channelResults[i].status==="fulfilled"?channelResults[i].value.items.length:0})),candidateCount:all.length,titleHits,movies:movies.map(v=>({title:v.title,url:v.url,author:v.author,authorId:v.authorId,duration:v.duration,quality:v.quality,views:v.views}))}};
+const titleTerms=[...new Set([q,...aliases].flatMap(term=>words(rutubeTitleCore(term))).filter(word=>word.length>=4))],titleHits=rawTitles.filter(v=>titleTerms.some(word=>words(rutubeTitleCore(v.title)).some(token=>token===word||(token.length>=5&&word.length>=5&&(token.startsWith(word)||word.startsWith(token)))))).slice(0,40);return{movies,diag:{status:"ok",channels:channelIds.map((id,i)=>({id,count:channelResults[i].status==="fulfilled"?channelResults[i].value.items.length:0})),authorSearches:authorSearchResults.map((x,i)=>x.status==="fulfilled"?{channelId:x.value.channelId,term:x.value.term,count:x.value.items.length}:{error:String(x.reason||"unknown")}),candidateCount:all.length,titleHits,movies:movies.map(v=>({title:v.title,url:v.url,author:v.author,authorId:v.authorId,duration:v.duration,quality:v.quality,views:v.views}))}};
 }
 function rutubeCandidateScore(v,q){
 if(rutubeExplicitYearConflict(q,v.title,v.description))return -10000;
