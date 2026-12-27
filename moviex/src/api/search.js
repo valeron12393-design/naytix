@@ -106,19 +106,19 @@ if(response.has_next===false||response.next===null)break;
 }
 return{channelId,items};
 }));
-const all=[];
+const all=[],rawTitles=[];
 for(let i=0;i<channelResults.length;i++){
 const result=channelResults[i];if(result.status!=="fulfilled"){console.error("MOVIEX RUTUBE channel catalog failed",channelIds[i],result.reason?.message||"unknown");continue;}
 const {channelId,items}=result.value;
 for(const item of items){
 const video=item.video&&typeof item.video==="object"?item.video:item,title=clean(video.title||video.name||item.title||item.name||""),description=clean([video.description,video.short_description,item.description,item.short_description].filter(Boolean).join(" ")),rawUrl=String(video.video_url||video.url||video.canonical_url||item.video_url||item.url||""),urlId=(rawUrl.match(/\/video\/([\w-]+)/i)||[])[1],rawId=urlId||video.video_id||video.videoId||video.id||item.video_id||item.videoId||item.id,videoId=String(rawId||"").match(/[a-f0-9]{32}|[a-f0-9-]{36}/i)?.[0]||urlId,seconds=duration(video.duration??video.video_duration??item.duration??item.video_duration),author=rutubeAuthorIdentity(video,item),popularity=rutubePopularity(video,item),url=/^https:\/\/rutube\.ru\/video\/[\w-]+\/?$/i.test(rawUrl)?rawUrl.replace(/\/$/,"")+"/":videoId?"https://rutube.ru/video/"+encodeURIComponent(videoId)+"/":"";
-if(!title||!url||seconds<3000||![q,...aliases].some(term=>rutubeTitleMatches(term,title,description,[]))||!fullLength(title,description,seconds)||!rutubeFilmEvidence(q,title,description,seconds,aliases)||sportsContent(title+" "+description))continue;
+if(title)rawTitles.push({title,duration:seconds,author:author.name||"Фильмач",authorId:author.id||channelId});if(!title||!url||seconds<3000||![q,...aliases].some(term=>rutubeTitleMatches(term,title,description,[]))||!fullLength(title,description,seconds)||!rutubeFilmEvidence(q,title,description,seconds,aliases)||sportsContent(title+" "+description))continue;
 all.push({title,url,description,duration:seconds,russian:hasRussianAudio(title,description),quality:rutubeQuality(video),views:popularity.views,subscribers:popularity.subscribers,popularityScore:popularity.score,author:author.name||"Фильмач",authorId:author.id||channelId,created_ts:video.created_ts||item.created_ts||item.published_at||""});
 }
 }
 const unique=new Map();for(const video of all){if(!unique.has(video.url))unique.set(video.url,video);}
 const movies=[...unique.values()].sort((a,b)=>rutubeCandidateScore(b,q)-rutubeCandidateScore(a,q)).slice(0,20);
-return{movies,diag:{status:"ok",channels:channelIds.map((id,i)=>({id,count:channelResults[i].status==="fulfilled"?channelResults[i].value.items.length:0})),candidateCount:all.length,movies:movies.map(v=>({title:v.title,url:v.url,author:v.author,authorId:v.authorId,duration:v.duration,quality:v.quality,views:v.views}))}};
+const titleTerms=[...new Set([q,...aliases].flatMap(term=>words(rutubeTitleCore(term))).filter(word=>word.length>=4))],titleHits=rawTitles.filter(v=>titleTerms.some(word=>words(rutubeTitleCore(v.title)).some(token=>token.includes(word)||word.includes(token)))).slice(0,40);return{movies,diag:{status:"ok",channels:channelIds.map((id,i)=>({id,count:channelResults[i].status==="fulfilled"?channelResults[i].value.items.length:0})),candidateCount:all.length,titleHits,movies:movies.map(v=>({title:v.title,url:v.url,author:v.author,authorId:v.authorId,duration:v.duration,quality:v.quality,views:v.views}))}};
 }
 function rutubeCandidateScore(v,q){
 if(rutubeExplicitYearConflict(q,v.title,v.description))return -10000;
