@@ -64,11 +64,11 @@ async function tmdbGenreCatalog(token,today){
 }
 module.exports=async(req,res)=>{
  if(req.method!=="GET")return res.status(405).json({ok:false});
- const today=dateInMoscow(),year=today.slice(0,4),tomorrow=new Date(Date.now()+86400000),fromDate=dateInMoscow(tomorrow),toDate=String(Number(year)+1)+"-12-31";
+ const today=dateInMoscow(),tomorrow=new Date(Date.now()+86400000),fromDate=dateInMoscow(tomorrow),horizon=new Date(today+"T12:00:00Z");horizon.setUTCDate(horizon.getUTCDate()+120);const toDate=horizon.toISOString().slice(0,10);
  const token=process.env.TMDB_API_READ_ACCESS_TOKEN;
  try{
   if(!token)throw new Error("TMDB token is not configured");
-  const candidateSearches=GROUPS.upcoming.map(async entry=>{try{const q=new URLSearchParams({query:entry.page,include_adult:"false",language:"ru-RU",page:"1"});const d=await tmdb("/search/movie?"+q.toString(),token);return (d.results||[]).find(m=>m.release_date&&m.release_date>today&&m.release_date.slice(0,4)===entry.year)||null;}catch(_){return null;}});
+  const candidateSearches=GROUPS.upcoming.map(async entry=>{try{const q=new URLSearchParams({query:entry.page,include_adult:"false",language:"ru-RU",page:"1"});const d=await tmdb("/search/movie?"+q.toString(),token);return (d.results||[]).find(m=>m.release_date&&m.release_date>today&&m.release_date<=toDate)||null;}catch(_){return null;}});
   const [trendingDay,trendingWeek,popular,upcoming,genres,candidateResults]=await Promise.all([
    tmdb("/trending/movie/day?language=ru-RU",token),
    tmdb("/trending/movie/week?language=ru-RU",token),
@@ -86,17 +86,17 @@ module.exports=async(req,res)=>{
   const trustedPool=trendingPool.filter(x=>Number(x.movie.vote_count||0)>=20&&Number(x.movie.vote_average||0)>=5.5);
   const selectedPool=(trustedPool.length>=8?trustedPool:trendingPool).sort((a,b)=>b.score-a.score||Number(b.movie.vote_count||0)-Number(a.movie.vote_count||0));
   const featuredRaw=selectedPool.slice(0,8).map(x=>({...mapMovie(x.movie),trendSignals:x.signals}));
-  const upcomingPool=[...(upcoming.results||[]),...candidateResults.filter(Boolean)],uniqueUpcoming=[...new Map(upcomingPool.filter(m=>m.release_date&&m.release_date>today).map(m=>[m.id,m])).values()];
+  const upcomingPool=[...(upcoming.results||[]),...candidateResults.filter(Boolean)],uniqueUpcoming=[...new Map(upcomingPool.filter(m=>m.release_date&&m.release_date>today&&m.release_date<=toDate).map(m=>[m.id,m])).values()];
   const nextRaw=uniqueUpcoming.sort((a,b)=>a.release_date.localeCompare(b.release_date)).slice(0,8).map(mapMovie);
   const [featured,next]=await Promise.all([enrichRussianPosters(featuredRaw,token),enrichRussianPosters(nextRaw,token)]);
-  if(!featured.length||!next.length)throw new Error("TMDB returned an incomplete catalogue");
+  if(!featured.length)throw new Error("TMDB returned an incomplete featured catalogue");
   res.setHeader("Cache-Control","public, s-maxage=3600, stale-while-revalidate=86400");
   return res.status(200).json({ok:true,source:"TMDB",updatedAt:new Date().toISOString(),catalogDate:today,featured,upcoming:next,genres});
  }catch(e){
   console.error("MOVIEX TMDB catalogue fallback:",e.message);
   const all=[...GROUPS.featured,...GROUPS.upcoming,...Object.values(GROUPS.genres).flat()],titles=[...new Set(all.map(x=>x.page))],u=new URL("https://en.wikipedia.org/w/api.php");
   for(const [k,v] of Object.entries({action:"query",titles:titles.join("|"),redirects:"1",prop:"pageimages|extracts",piprop:"thumbnail",pithumbsize:"420",exintro:"1",explaintext:"1",exchars:"650",format:"json"}))u.searchParams.set(k,v);
-  try{const r=await fetch(u.toString(),{headers:{"user-agent":"MOVIEX/1.0 (film catalogue)",accept:"application/json"},signal:AbortSignal.timeout(10000)});const d=r.ok?await r.json():{},pages=Object.values(d.query?.pages||[]),byTitle=new Map(pages.map(p=>[String(p.title||"").toLowerCase(),p]));const lookup=entry=>{const p=byTitle.get(entry.page.toLowerCase()),image=p?.thumbnail?.source||"";return {...entry,image:/^https:\/\//i.test(entry.poster||"")?entry.poster:(/^https:\/\//i.test(image)?image:""),description:String(p?.extract||"").replace(/\s+/g," ").slice(0,320)};};res.setHeader("Cache-Control","public, s-maxage=900, stale-while-revalidate=3600");return res.status(200).json({ok:true,source:"editorial-fallback",tmdbAvailable:false,updatedAt:new Date().toISOString(),catalogDate:today,featured:GROUPS.featured.map(lookup),upcoming:GROUPS.upcoming.map(lookup),genres:Object.fromEntries(["Фантастика","Триллеры","Комедии","Драмы","Ужасы","Боевики"].map(name=>[name,[]]))});}catch(_){return res.status(502).json({ok:false,error:"Каталог временно недоступен"});}
+  try{const r=await fetch(u.toString(),{headers:{"user-agent":"MOVIEX/1.0 (film catalogue)",accept:"application/json"},signal:AbortSignal.timeout(10000)});const d=r.ok?await r.json():{},pages=Object.values(d.query?.pages||[]),byTitle=new Map(pages.map(p=>[String(p.title||"").toLowerCase(),p]));const lookup=entry=>{const p=byTitle.get(entry.page.toLowerCase()),image=p?.thumbnail?.source||"";return {...entry,image:/^https:\/\//i.test(entry.poster||"")?entry.poster:(/^https:\/\//i.test(image)?image:""),description:String(p?.extract||"").replace(/\s+/g," ").slice(0,320)};};res.setHeader("Cache-Control","public, s-maxage=900, stale-while-revalidate=3600");return res.status(200).json({ok:true,source:"editorial-fallback",tmdbAvailable:false,updatedAt:new Date().toISOString(),catalogDate:today,featured:GROUPS.featured.map(lookup),upcoming:[],genres:Object.fromEntries(["Фантастика","Триллеры","Комедии","Драмы","Ужасы","Боевики"].map(name=>[name,[]]))});}catch(_){return res.status(502).json({ok:false,error:"Каталог временно недоступен"});}
  }
 };
 module.exports.config={maxDuration:30};
