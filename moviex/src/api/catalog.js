@@ -73,7 +73,7 @@ module.exports=async(req,res)=>{
    tmdb("/trending/movie/day?language=ru-RU",token),
    tmdb("/trending/movie/week?language=ru-RU",token),
    tmdb("/movie/popular?language=ru-RU&page=1&region=RU",token),
-   tmdb("/discover/movie?include_adult=false&include_video=false&language=ru-RU&page=1&sort_by=popularity.desc&vote_count.gte=1&primary_release_date.gte="+fromDate+"&primary_release_date.lte="+toDate,token),
+   tmdb("/discover/movie?include_adult=false&include_video=false&language=ru-RU&page=1&sort_by=popularity.desc&vote_count.gte=10&vote_average.gte=5.5&primary_release_date.gte="+fromDate+"&primary_release_date.lte="+toDate,token),
    tmdbGenreCatalog(token,today),
    Promise.all(candidateSearches)
   ]);
