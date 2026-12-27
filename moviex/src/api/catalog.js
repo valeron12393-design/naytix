@@ -17,7 +17,9 @@ upcoming:[
 {title:"Человек-паук: За пределами вселенной",year:"2027",page:"Spider-Man: Beyond the Spider-Verse",poster:"https://image.tmdb.org/t/p/original/inrtyoe5NVLy6Y8meiTpSwOb8pg.jpg"},
 {title:"Звёздные войны: Истребитель",year:"2027",page:"Star Wars: Starfighter",poster:"https://i0.wp.com/firewireblog.com/wp-content/uploads/2025/04/491516803_18369664795126634_530087447580248081_n.jpg?fit=1080%2C1080&ssl=1"},
 {title:"Охота на Голлума",year:"2027",page:"The Lord of the Rings: The Hunt for Gollum",poster:"https://cdn.district.in/movies-assets/images/cinema/The-Lord-of-the-Rings_Poster-f6913b50-389d-11f1-840e-63804c65ce25.jpg"},
-{title:"Годзилла и Конг: Сверхновая",year:"2027",page:"Godzilla x Kong: Supernova"}
+{title:"Годзилла и Конг: Сверхновая",year:"2027",page:"Godzilla x Kong: Supernova"},
+{title:"Пчеловод 2",year:"2027",page:"The Beekeeper 2"},
+{title:"Нарния: Племянник чародея",year:"2027",page:"Narnia: The Magician\u0027s Nephew"}
 ],
 genres:{
 "Фантастика":[{title:"Дюна",year:"2021",page:"Dune (2021 film)"},{title:"Интерстеллар",year:"2014",page:"Interstellar (film)"},{title:"Матрица",year:"1999",page:"The Matrix"},{title:"Начало",year:"2010",page:"Inception"}],
@@ -73,7 +75,7 @@ module.exports=async(req,res)=>{
    tmdb("/trending/movie/day?language=ru-RU",token),
    tmdb("/trending/movie/week?language=ru-RU",token),
    tmdb("/movie/popular?language=ru-RU&page=1&region=RU",token),
-   tmdb("/discover/movie?include_adult=false&include_video=false&language=ru-RU&page=1&sort_by=popularity.desc&vote_count.gte=10&vote_average.gte=5.5&primary_release_date.gte="+fromDate+"&primary_release_date.lte="+toDate,token),
+   tmdb("/discover/movie?include_adult=false&include_video=false&language=ru-RU&page=1&sort_by=popularity.desc&primary_release_date.gte="+fromDate+"&primary_release_date.lte="+toDate,token),
    tmdbGenreCatalog(token,today),
    Promise.all(candidateSearches)
   ]);
@@ -86,7 +88,7 @@ module.exports=async(req,res)=>{
   const trustedPool=trendingPool.filter(x=>Number(x.movie.vote_count||0)>=20&&Number(x.movie.vote_average||0)>=5.5);
   const selectedPool=(trustedPool.length>=8?trustedPool:trendingPool).sort((a,b)=>b.score-a.score||Number(b.movie.vote_count||0)-Number(a.movie.vote_count||0));
   const featuredRaw=selectedPool.slice(0,8).map(x=>({...mapMovie(x.movie),trendSignals:x.signals}));
-  const upcomingPool=[...(upcoming.results||[]),...candidateResults.filter(Boolean)],uniqueUpcoming=[...new Map(upcomingPool.filter(m=>m.release_date&&m.release_date>today&&m.release_date<=toDate).map(m=>[m.id,m])).values()];
+  const upcomingPool=[...(upcoming.results||[]),...candidateResults.filter(Boolean)],uniqueUpcoming=[...new Map(upcomingPool.filter(m=>m.id&&m.poster_path&&m.release_date&&m.release_date>today&&m.release_date<=toDate).map(m=>[m.id,m])).values()];
   const nextRaw=uniqueUpcoming.sort((a,b)=>a.release_date.localeCompare(b.release_date)).slice(0,8).map(mapMovie);
   const [featured,next]=await Promise.all([enrichRussianPosters(featuredRaw,token),enrichRussianPosters(nextRaw,token)]);
   if(!featured.length)throw new Error("TMDB returned an incomplete featured catalogue");
