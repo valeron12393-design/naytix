@@ -35,7 +35,8 @@ async function tmdb(path,token){
  if(!response.ok)throw new Error("TMDB HTTP "+response.status);
  return response.json();
 }
-const hasNonLatinTitle=value=>/[\u{1F000}-\u{1FAFF}\u{2000}-\u{206F}\u{2E00}-\u{2E7F}\u{3000}-\u{30FF}\u{3400}-\u{9FFF}\u{AC00}-\u{D7AF}\u{0E00}-\u{0E7F}\u{0900}-\u{097F}]/u.test(String(value||""));
+const hasNonLatinTitle=value=>/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}\p{Script=Devanagari}]/u.test(String(value||""));
+const knownEnglishTitles={"1419019":"Dawn of Soengsang","1214368":"Golmaal 5"};
 async function enrichDisplayTitles(movies,token){
  return Promise.all(movies.map(async movie=>{
   if(!movie.tmdbId||!hasNonLatinTitle(movie.title))return movie;
@@ -43,6 +44,8 @@ async function enrichDisplayTitles(movies,token){
    const data=await tmdb("/movie/"+movie.tmdbId+"?language=en-US",token);
    const english=String(data.title||data.original_title||"").trim();
    if(english&&!hasNonLatinTitle(english))return {...movie,title:english,titleLanguage:"en"};
+   const known=knownEnglishTitles[String(movie.tmdbId)];
+   if(known)return {...movie,title:known,titleLanguage:"en-fallback"};
    const original=String(movie.originalTitle||"").trim();
    if(original&&!hasNonLatinTitle(original))return {...movie,title:original,titleLanguage:"original"};
    return movie;
