@@ -281,6 +281,7 @@ if(russia)releaseDates.russia={date:russia.date,source:"TMDB"};
 return {source:"TMDB",id:m.id,title:m.title||m.original_title||"",originalTitle:m.original_title||"",year:String((m.release_date||"").slice(0,4)),releaseDate:m.release_date||"",releaseDates,overview:clean(m.overview||"").slice(0,1400),rating:Number(m.vote_average||0),voteCount:Number(m.vote_count||0),originalLanguage:m.original_language||"",poster:m.poster_path?"https://image.tmdb.org/t/p/w500"+m.poster_path:""};
 }catch(e){console.error("MOVIEX TMDB search metadata unavailable",e.message);return null;}
 }
+function applyCandidateOrder(list,order){if(!Array.isArray(order)||!Array.isArray(list))return;const head=list.slice(0,order.length);list.splice(0,order.length,...order.map(i=>head[i]));}
 async function aiSummary(query,year,base,sources,news,webMatches,plotDescription,tmdbInfo,candidates={}){
 const key=process.env.GROQ_API_KEY;if(!key)return null;
 const compact=list=>(Array.isArray(list)?list:[]).slice(0,12).map((v,index)=>({index,title:clean(v.title).slice(0,150),description:clean(v.description).slice(0,180),duration:Number(v.duration)||0,quality:clean(v.quality||videoQuality((v.title||"")+" "+(v.description||""))),russian:!!v.russian,durationKnown:Number(v.duration)>0,durationUnknown:!!v.durationUnknown,source:clean(v.source||""),author:clean(v.author||"").slice(0,80),views:Number(v.views)||0}));
@@ -292,7 +293,7 @@ if(!r.ok){const detail=await r.text().catch(()=> "");throw new Error("Groq HTTP 
 const d=await r.json(),raw=d.choices?.[0]?.message?.content;if(typeof raw!=="string"||!raw.trim())throw new Error("Groq returned empty response");
 let parsed;try{parsed=JSON.parse(raw);}catch(_){const cleaned=raw.replace(/^```(?:json)?/i,"").replace(/```$/,"").trim();parsed=JSON.parse(cleaned);}
 const validOrder=(order,count)=>Array.isArray(order)&&order.length===count&&new Set(order).size===count&&order.every(x=>Number.isInteger(x)&&x>=0&&x<count);
-const applyOrder=(list,order)=>{if(!Array.isArray(order)||!Array.isArray(list))return;const head=list.slice(0,order.length);list.splice(0,order.length,...order.map(i=>head[i]));};
+
 if(typeof parsed.summary!=="string"||!parsed.summary.trim())throw new Error("Groq returned no summary");
 return{summary:parsed.summary.trim().slice(0,1000),rutubeOrder:validOrder(parsed.rutubeOrder,rutube.length)?parsed.rutubeOrder:null,vkOrder:validOrder(parsed.vkOrder,vk.length)?parsed.vkOrder:null,torrentOrder:validOrder(parsed.torrentOrder,torrent.length)?parsed.torrentOrder:null,trailerOrder:validOrder(parsed.trailerOrder,trailer.length)?parsed.trailerOrder:null};
 }
@@ -338,10 +339,10 @@ let groqBrainStatus=process.env.GROQ_API_KEY?"fallback":"disabled";
 if(!options.monitor&&process.env.GROQ_API_KEY&&(r.length||v.length||torrentPool.length||trailerCandidates.length||hasPlotEvidence)){try{
 const brain=await aiSummary(searchQ,year,summary,sources,news,bing,plotDescription,tmdbInfo,{rutube:r,vk:v,torrent:torrentPool,trailer:trailerCandidates});
 if(brain){
-if(brain.rutubeOrder)applyOrder(r,brain.rutubeOrder);
-if(brain.vkOrder)applyOrder(v,brain.vkOrder);
-if(brain.torrentOrder)applyOrder(torrentPool,brain.torrentOrder);
-if(brain.trailerOrder)applyOrder(trailerCandidates,brain.trailerOrder);
+if(brain.rutubeOrder)applyCandidateOrder(r,brain.rutubeOrder);
+if(brain.vkOrder)applyCandidateOrder(v,brain.vkOrder);
+if(brain.torrentOrder)applyCandidateOrder(torrentPool,brain.torrentOrder);
+if(brain.trailerOrder)applyCandidateOrder(trailerCandidates,brain.trailerOrder);
 trailer=trailerCandidates.find(v=>v&&playableTrailerUrl(v.url)&&isTrailer(v)&&!sportsContent(v.title+" "+v.description))||null;
 torrent=torrentPool[0]||null;
 rutubeCandidate=r[0]||null;
