@@ -35,6 +35,20 @@ async function tmdb(path,token){
  if(!response.ok)throw new Error("TMDB HTTP "+response.status);
  return response.json();
 }
+const hasNonLatinTitle=value=>/[\\u{1F000}-\\u{1FAFF}\\u{2000}-\\u{206F}\\u{2E00}-\\u{2E7F}\\u{3000}-\\u{30FF}\\u{3400}-\\u{9FFF}\\u{AC00}-\\u{D7AF}\\u{0E00}-\\u{0E7F}\\u{0900}-\\u{097F}]/u.test(String(value||""));
+async function enrichDisplayTitles(movies,token){
+ return Promise.all(movies.map(async movie=>{
+  if(!movie.tmdbId||!hasNonLatinTitle(movie.title))return movie;
+  try{
+   const data=await tmdb("/movie/"+movie.tmdbId+"?language=en-US",token);
+   const english=String(data.title||data.original_title||"").trim();
+   if(english&&!hasNonLatinTitle(english))return {...movie,title:english,titleLanguage:"en"};
+   const original=String(movie.originalTitle||"").trim();
+   if(original&&!hasNonLatinTitle(original))return {...movie,title:original,titleLanguage:"original"};
+   return movie;
+  }catch(e){console.error("MOVIEX English title fallback failed",movie.tmdbId,e.message);return movie;}
+ }));
+}
 async function enrichRussianPosters(movies,token){
  return Promise.all(movies.map(async movie=>{
   if(!movie.tmdbId)return movie;
@@ -90,7 +104,7 @@ module.exports=async(req,res)=>{
   const featuredRaw=selectedPool.slice(0,8).map(x=>({...mapMovie(x.movie),trendSignals:x.signals}));
   const upcomingPool=[...(upcoming.results||[]),...candidateResults.filter(Boolean)],uniqueUpcoming=[...new Map(upcomingPool.filter(m=>m.id&&m.poster_path&&m.release_date&&m.release_date>today&&m.release_date<=toDate).map(m=>[m.id,m])).values()];
   const nextRaw=uniqueUpcoming.sort((a,b)=>a.release_date.localeCompare(b.release_date)).slice(0,8).map(mapMovie);
-  const [featured,next]=await Promise.all([enrichRussianPosters(featuredRaw,token),enrichRussianPosters(nextRaw,token)]);
+  const [featuredTitles,nextTitles]=await Promise.all([Promise.resolve(featuredRaw),enrichDisplayTitles(nextRaw,token)]);\n  const [featured,next]=await Promise.all([enrichRussianPosters(featuredTitles,token),enrichRussianPosters(nextTitles,token)]);
   if(!featured.length)throw new Error("TMDB returned an incomplete featured catalogue");
   res.setHeader("Cache-Control","public, s-maxage=3600, stale-while-revalidate=86400");
   return res.status(200).json({ok:true,source:"TMDB",updatedAt:new Date().toISOString(),catalogDate:today,featured,upcoming:next,genres});
