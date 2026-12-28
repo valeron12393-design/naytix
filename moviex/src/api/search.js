@@ -96,15 +96,15 @@ return{movies,trailer:null,diag:{status:"ok",rawCount:items.length,query,movies:
 async function rutubeChannelVideos(q,aliases=[]){
 const channelIds=["32181632","32869212"],headers={"user-agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36","accept":"application/json, text/plain, */*","accept-language":"ru-RU,ru;q=0.9,en;q=0.8","referer":"https://rutube.ru/"};
 const channelResults=await Promise.allSettled(channelIds.map(async channelId=>{
-const items=[];let pagesScanned=0;
+const items=[];let pagesScanned=0,total=null,perPage=null,hasNext=false;
 for(let page=1;page<=40;page++){pagesScanned=page;
 const u=new URL("https://rutube.ru/api/video/person/"+channelId+"/");u.searchParams.set("page",String(page));u.searchParams.set("format","json");u.searchParams.set("limit","100");
-const response=await json(u.toString(),headers),batch=Array.isArray(response.results)?response.results:[];
+const response=await json(u.toString(),headers),batch=Array.isArray(response.results)?response.results:[];total=Number(response.total)||total;perPage=Number(response.per_page)||perPage;hasNext=!!response.has_next;
 if(!batch.length)break;
 items.push(...batch);
 if(response.has_next===false||response.next===null)break;
 }
-return{channelId,items,pagesScanned};
+return{channelId,items,pagesScanned,total,perPage,hasNext};
 }));
 const all=[],rawTitles=[];
 for(let i=0;i<channelResults.length;i++){
@@ -118,7 +118,7 @@ all.push({title,url,description,duration:seconds,russian:hasRussianAudio(title,d
 }
 const unique=new Map();for(const video of all){if(!unique.has(video.url))unique.set(video.url,video);}
 const movies=[...unique.values()].sort((a,b)=>rutubeCandidateScore(b,q)-rutubeCandidateScore(a,q)).slice(0,20);
-const titleTerms=[...new Set([q,...aliases].flatMap(term=>words(rutubeTitleCore(term))).filter(word=>word.length>=4))],titleHits=rawTitles.filter(v=>titleTerms.some(word=>words(rutubeTitleCore(v.title)).some(token=>token===word||(token.length>=5&&word.length>=5&&(token.startsWith(word)||word.startsWith(token)))))).slice(0,40);return{movies,diag:{status:"ok",channels:channelIds.map((id,i)=>({id,count:channelResults[i].status==="fulfilled"?channelResults[i].value.items.length:0})),candidateCount:all.length,titleHits,movies:movies.map(v=>({title:v.title,url:v.url,author:v.author,authorId:v.authorId,duration:v.duration,quality:v.quality,views:v.views}))}};
+const titleTerms=[...new Set([q,...aliases].flatMap(term=>words(rutubeTitleCore(term))).filter(word=>word.length>=4))],titleHits=rawTitles.filter(v=>titleTerms.some(word=>words(rutubeTitleCore(v.title)).some(token=>token===word||(token.length>=5&&word.length>=5&&(token.startsWith(word)||word.startsWith(token)))))).slice(0,40);return{movies,diag:{status:"ok",channels:channelIds.map((id,i)=>({id,count:channelResults[i].status==="fulfilled"?channelResults[i].value.items.length:0,pagesScanned:channelResults[i].status==="fulfilled"?channelResults[i].value.pagesScanned:0,total:channelResults[i].status==="fulfilled"?channelResults[i].value.total:null,perPage:channelResults[i].status==="fulfilled"?channelResults[i].value.perPage:null,hasNext:channelResults[i].status==="fulfilled"?channelResults[i].value.hasNext:null})),candidateCount:all.length,titleHits,movies:movies.map(v=>({title:v.title,url:v.url,author:v.author,authorId:v.authorId,duration:v.duration,quality:v.quality,views:v.views}))}};
 }
 function rutubeCandidateScore(v,q){
 if(rutubeExplicitYearConflict(q,v.title,v.description))return -10000;
